@@ -1,9 +1,11 @@
-openapi: 3.0.3
+openapi: 3.1.0
 info:
-  title: Eudic Open API - Studylist
+  title: Eudic Open API
   version: "1.0.0"
   description: |
-    OpenAPI specification for the Eudic studylist (vocabulary book) endpoints.
+    OpenAPI specification for the Eudic Open API.
+
+    Reference: https://my.eudic.net/OpenAPI/Doc_Index
 servers:
   - url: https://api.frdic.com
     description: Production
@@ -13,6 +15,11 @@ tags:
     description: Studylist category management
   - name: Studylist Words
     description: Studylist word management
+  - name: Studylist Notes
+    description: Studylist note management
+
+security:
+  - ApiKeyAuth: []
 
 paths:
   /api/open/v1/studylist/category:
@@ -20,15 +27,7 @@ paths:
       tags: [Studylist Categories]
       summary: List all studylists
       parameters:
-        - name: language
-          in: query
-          required: true
-          description: Language (en/fr/de/es)
-          schema:
-            type: string
-            enum: [en, fr, de, es]
-      security:
-        - ApiKeyAuth: []
+        - $ref: "#/components/parameters/Language"
       responses:
         "200":
           description: OK
@@ -43,11 +42,12 @@ paths:
                       $ref: "#/components/schemas/StudylistCategory"
                   message:
                     type: string
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/TooManyRequests" }
     post:
       tags: [Studylist Categories]
       summary: Create a new studylist
-      security:
-        - ApiKeyAuth: []
       requestBody:
         required: true
         content:
@@ -66,11 +66,12 @@ paths:
                     $ref: "#/components/schemas/StudylistCategory"
                   message:
                     type: string
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/TooManyRequests" }
     patch:
       tags: [Studylist Categories]
       summary: Rename a studylist
-      security:
-        - ApiKeyAuth: []
       requestBody:
         required: true
         content:
@@ -87,11 +88,12 @@ paths:
                 properties:
                   message:
                     type: string
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/TooManyRequests" }
     delete:
       tags: [Studylist Categories]
       summary: Delete a studylist
-      security:
-        - ApiKeyAuth: []
       requestBody:
         required: true
         content:
@@ -101,13 +103,14 @@ paths:
       responses:
         "204":
           description: No Content
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/TooManyRequests" }
 
   /api/open/v1/studylist/words:
     get:
       tags: [Studylist Words]
       summary: Get words in a studylist
-      security:
-        - ApiKeyAuth: []
       parameters:
         - name: category_id
           in: query
@@ -115,26 +118,9 @@ paths:
           schema:
             type: string
           description: Studylist ID
-        - name: language
-          in: query
-          required: true
-          schema:
-            type: string
-            enum: [en, fr, de, es]
-          description: Language
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 0
-        - name: page_size
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-            default: 100
+        - $ref: "#/components/parameters/Language"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
       responses:
         "200":
           description: OK
@@ -149,11 +135,12 @@ paths:
                       $ref: "#/components/schemas/StudylistWordEntry"
                   message:
                     type: string
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/TooManyRequests" }
     post:
       tags: [Studylist Words]
       summary: Add words to a studylist (batch)
-      security:
-        - ApiKeyAuth: []
       requestBody:
         required: true
         content:
@@ -170,11 +157,12 @@ paths:
                 properties:
                   message:
                     type: string
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/TooManyRequests" }
     delete:
       tags: [Studylist Words]
       summary: Remove words from a studylist (batch)
-      security:
-        - ApiKeyAuth: []
       requestBody:
         required: true
         content:
@@ -184,20 +172,16 @@ paths:
       responses:
         "204":
           description: No Content
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/TooManyRequests" }
 
   /api/open/v1/studylist/word:
     get:
       tags: [Studylist Words]
       summary: Get a single word in studylist
-      security:
-        - ApiKeyAuth: []
       parameters:
-        - name: language
-          in: query
-          required: true
-          schema:
-            type: string
-            enum: [en, fr, de, es]
+        - $ref: "#/components/parameters/Language"
         - name: word
           in: query
           required: true
@@ -210,11 +194,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/StudylistWordDetail"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/TooManyRequests" }
     post:
       tags: [Studylist Words]
       summary: Add a single word to a studylist
-      security:
-        - ApiKeyAuth: []
       requestBody:
         required: true
         content:
@@ -231,6 +216,107 @@ paths:
                 properties:
                   message:
                     type: string
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/TooManyRequests" }
+
+  /api/open/v1/studylist/notes:
+    get:
+      tags: [Studylist Notes]
+      summary: List all notes
+      parameters:
+        - $ref: "#/components/parameters/Language"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/StudylistNoteEntry"
+                  message:
+                    type: string
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/TooManyRequests" }
+
+  /api/open/v1/studylist/note:
+    get:
+      tags: [Studylist Notes]
+      summary: Get a note for a word
+      parameters:
+        - $ref: "#/components/parameters/Language"
+        - name: word
+          in: query
+          required: true
+          description: Word to fetch note for
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/StudylistNoteEntry"
+                  message:
+                    type: string
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/TooManyRequests" }
+    post:
+      tags: [Studylist Notes]
+      summary: Create a note for a word
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudylistNoteCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/TooManyRequests" }
+    delete:
+      tags: [Studylist Notes]
+      summary: Delete a note for a word
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudylistNoteDelete"
+      responses:
+        "201":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/TooManyRequests" }
 
 components:
   securitySchemes:
@@ -239,6 +325,66 @@ components:
       in: header
       name: Authorization
       description: "Use Authorization header with token, e.g., 'NIS xxxx'"
+
+  parameters:
+    Language:
+      name: language
+      in: query
+      required: true
+      description: Language (en/fr/de/es)
+      schema:
+        type: string
+        enum: [en, fr, de, es]
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Page number (0-based)
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    PageSize:
+      name: page_size
+      in: query
+      required: false
+      description: Page size
+      schema:
+        type: integer
+        minimum: 1
+        default: 100
+
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                description: Error detail
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                description: Auth failed or expired
+    TooManyRequests:
+      description: Too Many Requests / Forbidden
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                description: Rate limit exceeded
 
   schemas:
     StudylistCategory:
@@ -376,3 +522,40 @@ components:
           type: array
           items:
             type: integer
+
+    StudylistNoteEntry:
+      type: object
+      properties:
+        word:
+          type: string
+        note:
+          type: string
+          nullable: true
+        language:
+          type: string
+          enum: [en, fr, de, es]
+        add_time:
+          type: string
+          format: date-time
+
+    StudylistNoteCreate:
+      type: object
+      properties:
+        language:
+          type: string
+          enum: [en, fr, de, es]
+        word:
+          type: string
+        note:
+          type: string
+      required: [language, word, note]
+
+    StudylistNoteDelete:
+      type: object
+      properties:
+        language:
+          type: string
+          enum: [en, fr, de, es]
+        word:
+          type: string
+      required: [language, word]
