@@ -1,0 +1,378 @@
+openapi: 3.0.3
+info:
+  title: Eudic Open API - Studylist
+  version: "1.0.0"
+  description: |
+    OpenAPI specification for the Eudic studylist (vocabulary book) endpoints.
+servers:
+  - url: https://api.frdic.com
+    description: Production
+
+tags:
+  - name: Studylist Categories
+    description: Studylist category management
+  - name: Studylist Words
+    description: Studylist word management
+
+paths:
+  /api/open/v1/studylist/category:
+    get:
+      tags: [Studylist Categories]
+      summary: List all studylists
+      parameters:
+        - name: language
+          in: query
+          required: true
+          description: Language (en/fr/de/es)
+          schema:
+            type: string
+            enum: [en, fr, de, es]
+      security:
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/StudylistCategory"
+                  message:
+                    type: string
+    post:
+      tags: [Studylist Categories]
+      summary: Create a new studylist
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudylistCategoryCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/StudylistCategory"
+                  message:
+                    type: string
+    patch:
+      tags: [Studylist Categories]
+      summary: Rename a studylist
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudylistCategoryUpdate"
+      responses:
+        "201":
+          description: Renamed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+    delete:
+      tags: [Studylist Categories]
+      summary: Delete a studylist
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudylistCategoryDelete"
+      responses:
+        "204":
+          description: No Content
+
+  /api/open/v1/studylist/words:
+    get:
+      tags: [Studylist Words]
+      summary: Get words in a studylist
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: category_id
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Studylist ID
+        - name: language
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [en, fr, de, es]
+          description: Language
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+        - name: page_size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 100
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/StudylistWordEntry"
+                  message:
+                    type: string
+    post:
+      tags: [Studylist Words]
+      summary: Add words to a studylist (batch)
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudylistWordsAdd"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+    delete:
+      tags: [Studylist Words]
+      summary: Remove words from a studylist (batch)
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudylistWordsDelete"
+      responses:
+        "204":
+          description: No Content
+
+  /api/open/v1/studylist/word:
+    get:
+      tags: [Studylist Words]
+      summary: Get a single word in studylist
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: language
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [en, fr, de, es]
+        - name: word
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudylistWordDetail"
+    post:
+      tags: [Studylist Words]
+      summary: Add a single word to a studylist
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudylistWordCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: "Use Authorization header with token, e.g., 'NIS xxxx'"
+
+  schemas:
+    StudylistCategory:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Studylist ID
+        language:
+          type: string
+          enum: [en, fr, de, es]
+        name:
+          type: string
+          description: Studylist name
+      required: [id, language, name]
+
+    StudylistCategoryCreate:
+      type: object
+      properties:
+        language:
+          type: string
+          enum: [en, fr, de, es]
+        name:
+          type: string
+      required: [language, name]
+
+    StudylistCategoryUpdate:
+      type: object
+      properties:
+        id:
+          type: string
+        language:
+          type: string
+          enum: [en, fr, de, es]
+        name:
+          type: string
+      required: [id, language, name]
+
+    StudylistCategoryDelete:
+      type: object
+      properties:
+        id:
+          type: string
+        language:
+          type: string
+          enum: [en, fr, de, es]
+        name:
+          type: string
+      required: [id, language, name]
+
+    StudylistWordEntry:
+      type: object
+      properties:
+        word:
+          type: string
+        phon:
+          type: string
+        exp:
+          type: string
+        add_time:
+          type: string
+          format: date-time
+        star:
+          type: integer
+        context_line:
+          type: string
+
+    StudylistWordsAdd:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Studylist ID (deprecated, prefer category_id)
+        category_id:
+          type: string
+        language:
+          type: string
+          enum: [en, fr, de, es]
+        words:
+          type: array
+          items:
+            type: string
+      required: [category_id, language, words]
+
+    StudylistWordsDelete:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Studylist ID (deprecated, prefer category_id)
+        category_id:
+          type: string
+        language:
+          type: string
+          enum: [en, fr, de, es]
+        words:
+          type: array
+          items:
+            type: string
+      required: [category_id, language, words]
+
+    StudylistWordCreate:
+      type: object
+      properties:
+        language:
+          type: string
+          enum: [en, fr, de, es]
+        word:
+          type: string
+        star:
+          type: integer
+        context_line:
+          type: string
+        category_ids:
+          type: array
+          items:
+            type: integer
+      required: [language, word]
+
+    StudylistWordDetail:
+      type: object
+      properties:
+        word:
+          type: string
+        exp:
+          type: string
+        add_time:
+          type: string
+          format: date-time
+        star:
+          type: integer
+        context_line:
+          type: string
+        category_ids:
+          type: array
+          items:
+            type: integer
