@@ -1,10 +1,25 @@
 # eudic-cli
 
-Manage Eudic studylists, saved words, and notes from your terminal.
+`eudic-cli` is a Rust command-line tool for Eudic (欧路词典). Use it to
+manage studylists, save words with example sentences, and edit notes.
+Commands return JSON that you can use in shell scripts.
 
-## Install
+## Quick start
 
-On a Mac with Apple silicon, use the GitHub CLI to download the latest
+After installation, sign in and list the first 25 words in your default studylist.
+
+```sh
+eudic-cli login
+eudic-cli studylists list
+eudic-cli words list 0 --page-size 25
+```
+
+The login dialog saves your [Eudic API token](https://my.eudic.net/OpenAPI/Authorization)
+in macOS Keychain. Run `eudic-cli login` again to replace the token.
+
+## Install on macOS (Apple silicon)
+
+Use the [GitHub CLI](https://cli.github.com/) to download the latest
 [release](https://github.com/gameofby/eudic-cli/releases/latest).
 The following commands verify the checksum before installation.
 
@@ -17,16 +32,21 @@ The following commands verify the checksum before installation.
   mkdir -p "$HOME/.local/bin"
   install -m 755 eudic-cli-macos-arm64 "$HOME/.local/bin/eudic-cli"
 )
+export PATH="$HOME/.local/bin:$PATH"
 eudic-cli --version
 ```
 
-Include `~/.local/bin` in your PATH.
+For future terminal sessions, include `~/.local/bin` in your shell profile’s `PATH`.
 
-## Set up access
+## Authentication
 
-Get an [Eudic API token](https://my.eudic.net/OpenAPI/Authorization). On macOS, run `eudic-cli login` and paste the token into the masked dialog. Select **Save** to create or replace the Keychain entry for service `eudic-cli` and account `api.frdic.com`. Run `eudic-cli studylists list` to check access.
+On macOS, `eudic-cli login` opens a masked input field. Paste the token and
+select **Save**. The Keychain service is `eudic-cli` and the account is
+`api.frdic.com`.
 
-On other platforms, set `EUDIC_API_TOKEN`. This variable takes priority on macOS and is required for custom API origins. The CLI accepts the bare token or the full value with the `NIS ` prefix.
+For scripts, you can supply the token through `EUDIC_API_TOKEN`. This variable
+takes priority over Keychain. It is required on other platforms and for custom
+API origins. The CLI accepts the token with or without the `NIS ` prefix.
 
 ## Commands
 
@@ -62,7 +82,7 @@ cargo test --workspace --locked
 
 The integration tests run the compiled CLI against a local HTTP server. They use a test token and can run without an Eudic account. The default API origin is `https://api.frdic.com`. Set `EUDIC_API_BASE_URL` to use another server. Use an HTTPS origin or an HTTP origin at `127.0.0.1` or `[::1]`.
 
-## Install the Codex plugin
+## Optional Codex plugin
 
 Install the CLI first. Run these commands from the repository root. The plugin supplies the Eudic
 skill. The skill calls the Rust executable on your PATH.
