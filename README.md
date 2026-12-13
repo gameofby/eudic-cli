@@ -3,6 +3,7 @@
 Use [Eudic](https://www.eudic.net/) (欧路词典) studylists, words, and notes from a terminal or Codex.
 The command name is `eudic`.
 The repository name is `eudic-cli`.
+The release includes a Codex plugin with a bundled CLI and skill.
 
 ## Install
 
@@ -27,7 +28,14 @@ installer="$(mktemp)" && curl -fsSL https://raw.githubusercontent.com/gameofby/e
 The installer downloads the latest GitHub release.
 It verifies the SHA-256 checksum.
 It installs `~/.local/bin/eudic`.
+It installs the `eudic` Codex plugin and its local marketplace.
 It adds `~/.local/bin` to new `zsh` sessions when necessary.
+
+Use this command if you want the standalone CLI only.
+
+```sh
+installer="$(mktemp)" && curl -fsSL https://raw.githubusercontent.com/gameofby/eudic-cli/main/install.sh -o "$installer" && sh "$installer" --cli-only
+```
 
 You can also [download the latest release directly](https://github.com/gameofby/eudic-cli/releases/latest).
 The complete instructions are in [INSTALL.md](INSTALL.md).
@@ -53,14 +61,21 @@ export PATH="$HOME/.local/bin:$PATH"
 
 ## Use with Codex
 
-The executable includes complete agent instructions.
+The plugin includes the `eudic` skill and a bundled `eudic` executable.
+The skill runs `eudic help` for authentication, pagination, safe-write, and
+output instructions.
 Open a local Codex chat and send this message.
 
 > Run `eudic help`. Then show five words from my default English Eudic studylist.
 
 Codex uses the same Keychain item as the terminal command.
-The tool works without a separate skill or service.
 The [detailed guide](docs/getting-started.md) shows more Codex examples.
+
+Check the installed plugin.
+
+```sh
+codex plugin list --marketplace eudic-releases
+```
 
 ## Commands
 

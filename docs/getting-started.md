@@ -8,9 +8,11 @@ It works in Terminal and in a local Codex chat.
 - An Apple silicon Mac
 - macOS
 - An Eudic account
+- Codex for the plugin
 - Permission to use the Eudic Open API
 
-The current release contains an Apple silicon macOS executable.
+The current release contains an Apple silicon macOS executable and a Codex
+plugin.
 
 ## Install
 
@@ -39,6 +41,8 @@ installer="$(mktemp)" && curl -fsSL https://raw.githubusercontent.com/gameofby/e
 The installer uses the latest GitHub release.
 It verifies `SHA256SUMS` before installation.
 It installs the command at `~/.local/bin/eudic`.
+It installs the `eudic` skill from the `eudic-releases` marketplace.
+The skill uses its bundled `eudic` executable.
 
 Open a new terminal window.
 Check the installation.
@@ -111,7 +115,8 @@ The CLI replaces the Keychain item.
 
 ## Connect to Codex
 
-The executable contains detailed instructions for Codex.
+The `eudic` plugin skill uses the bundled executable.
+The skill runs `eudic help` for the complete agent instructions.
 In a local Codex chat, send this first request.
 
 > Run `eudic help`. Then show my English studylists.
@@ -127,6 +132,14 @@ State the target studylist and the exact change.
 
 Codex operates on the same Mac account.
 It uses the Keychain token that you saved with `eudic login`.
+
+Check the plugin installation.
+
+```sh
+codex plugin list --marketplace eudic-releases
+```
+
+The list shows `eudic` as installed.
 
 ## Commands
 
@@ -239,6 +252,7 @@ Keychain is used only with the official origin.
 
 Run the installation command again.
 The installer gets the latest release and verifies its checksum.
+It replaces the CLI and refreshes the Codex plugin.
 The Keychain token stays in place.
 
 ## Uninstall
@@ -247,6 +261,14 @@ Remove the executable.
 
 ```sh
 rm "$HOME/.local/bin/eudic"
+```
+
+Remove the Codex plugin and marketplace.
+
+```sh
+codex plugin remove eudic
+codex plugin marketplace remove eudic-releases
+rm -r "$HOME/.local/share/eudic"
 ```
 
 Open **Keychain Access** to remove the saved token.
@@ -260,6 +282,7 @@ Delete this item.
 | `zsh: command not found: eudic` | Open a new terminal window or run `export PATH="$HOME/.local/bin:$PATH"`. |
 | The download fails | Check network access to GitHub. Run the installer again. |
 | The checksum fails | Do not install the file. Download the release again. |
+| Codex plugin installation fails | Run `codex --version`, then run the installer again. |
 | The login dialog does not open | Run `eudic login` from a local Terminal session. |
 | Eudic returns HTTP 401 | Create a current token and run `eudic login` again. |
 | Eudic returns HTTP 403 | Check the Eudic account permission. |

@@ -6,6 +6,19 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.5] - 2026-12-13
+
+### Added
+
+- Added a Codex plugin with a bundled `eudic` command and a focused skill.
+- Added current Codex plugin and marketplace metadata.
+- Added automated release-package validation.
+
+### Changed
+
+- Changed the release archive to include the CLI, plugin, and local marketplace.
+- Changed the installer to register and install the Codex plugin by default.
+
 ## [0.0.4] - 2026-12-13
 
 ### Changed
@@ -19,7 +32,7 @@ This project uses [Semantic Versioning](https://semver.org/).
 ### Removed
 
 - Removed the unused generated OpenAPI client.
-- Removed MCP-era plugin metadata and marketplace setup.
+- Removed obsolete generated client and marketplace setup.
 
 ### Added
 

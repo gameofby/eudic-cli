@@ -1,0 +1,37 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "eudic",
+  "version": "0.0.5",
+  "description": "Manage Eudic studylists, words, and notes with the bundled eudic command.",
+  "author": {
+    "name": "gameofby"
+  },
+  "homepage": "https://github.com/gameofby/eudic-cli",
+  "repository": "https://github.com/gameofby/eudic-cli",
+  "keywords": [
+    "eudic",
+    "vocabulary",
+    "language-learning",
+    "flashcards",
+    "notes",
+    "cli",
+    "macos"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Eudic",
+    "shortDescription": "Manage Eudic vocabulary and notes",
+    "longDescription": "Manage Eudic studylists, saved words, and word notes from Codex. The plugin includes the eudic command and uses macOS Keychain for authentication.",
+    "developerName": "gameofby",
+    "category": "Education",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/gameofby/eudic-cli",
+    "defaultPrompt": [
+      "Show five words from my default Eudic studylist and quiz me one at a time",
+      "Find a word in my Eudic notes and explain the saved context"
+    ]
+  }
+}

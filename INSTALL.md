@@ -9,7 +9,10 @@ You do not need to clone the repository or install Rust.
 - An Apple silicon Mac
 - macOS
 - An Eudic account
+- Codex for the plugin installation
 - Network access to GitHub and Eudic
+
+Use `--cli-only` if you do not need the Codex plugin.
 
 ## Ask Codex to install it
 
@@ -33,8 +36,10 @@ The command completes these steps.
 
 1. It downloads the latest [GitHub release](https://github.com/gameofby/eudic-cli/releases/latest).
 2. It verifies the release with `SHA256SUMS`.
-3. It installs `~/.local/bin/eudic`.
-4. It adds `~/.local/bin` to new `zsh` sessions when necessary.
+3. It installs the plugin and bundled CLI in `~/.local/share/eudic/marketplace`.
+4. It installs `eudic@eudic-releases` in Codex.
+5. It installs `~/.local/bin/eudic`.
+6. It adds `~/.local/bin` to new `zsh` sessions when necessary.
 
 Open a new Terminal window after the installation.
 Then run this command.
@@ -44,19 +49,25 @@ eudic --version
 ```
 
 The output starts with `eudic`.
+Check the Codex plugin.
+
+```sh
+codex plugin list --marketplace eudic-releases
+```
 
 ### Manual download
 
 You can download the [Apple silicon archive](https://github.com/gameofby/eudic-cli/releases/latest/download/eudic-macos-arm64.tar.gz) directly.
 Use the [release page](https://github.com/gameofby/eudic-cli/releases/latest) to verify `SHA256SUMS`.
-The archive contains one executable named `eudic`.
+The archive contains the Codex marketplace, plugin, skill, and `eudic`
+executable.
 
 For a manual install, move the executable to a directory in your `PATH`.
 Then make it executable and verify it.
 
 ```sh
 mkdir -p "$HOME/.local/bin"
-mv eudic "$HOME/.local/bin/eudic"
+mv plugins/eudic/bin/eudic "$HOME/.local/bin/eudic"
 chmod 755 "$HOME/.local/bin/eudic"
 "$HOME/.local/bin/eudic" --version
 ```
@@ -103,9 +114,12 @@ An empty list is a valid result.
 HTTP 401 usually means the token is not valid.
 HTTP 403 usually means the token does not have the required permission.
 
-## Connect the tool to Codex
+## Use the Codex plugin
 
-The command contains its own instructions for agents.
+The installer registers the `eudic-releases` marketplace and installs
+`eudic@eudic-releases`.
+The plugin skill uses its bundled executable.
+
 Run this command in Codex before the first Eudic task.
 
 ```sh
@@ -121,12 +135,20 @@ You can use Chinese.
 > 从我的欧路英语生词本里选五个词。逐个考我，等我回答后再给出释义和例句。
 
 Codex can use the installed command in a local chat.
-The tool does not need a separate plugin installation.
+
+The plugin includes these files.
+
+| Component | Purpose |
+| --- | --- |
+| `plugins/eudic/bin/eudic` | Bundled command |
+| `plugins/eudic/skills/eudic/SKILL.md` | Agent instructions |
+| `plugins/eudic/.codex-plugin/plugin.json` | Plugin metadata |
+| `.agents/plugins/marketplace.json` | Local marketplace metadata |
 
 ## Upgrade
 
 Run the Terminal install command again.
-The installer replaces the executable and keeps the Keychain token.
+The installer replaces the executable and plugin and keeps the Keychain token.
 Use `eudic login` only when you need a new token.
 
 ## Remove
@@ -135,6 +157,14 @@ Remove the executable.
 
 ```sh
 rm "$HOME/.local/bin/eudic"
+```
+
+Remove the Codex plugin and marketplace.
+
+```sh
+codex plugin remove eudic
+codex plugin marketplace remove eudic-releases
+rm -r "$HOME/.local/share/eudic"
 ```
 
 To remove the saved token, open **Keychain Access**.

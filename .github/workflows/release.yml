@@ -35,25 +35,17 @@ jobs:
       - name: Run tests
         run: cargo test --all-targets --locked
 
-      - name: Build and package the CLI
+      - name: Build and package the CLI with its Codex plugin
         run: |
           cargo build --release --locked --target "$TARGET"
-          mkdir -p staging
-          cp "target/$TARGET/release/eudic" staging/eudic
-          chmod 755 staging/eudic
-          test "$(staging/eudic --version)" = "eudic ${GITHUB_REF_NAME#v}"
-          COPYFILE_DISABLE=1 tar -czf eudic-macos-arm64.tar.gz -C staging eudic
-          shasum -a 256 eudic-macos-arm64.tar.gz > SHA256SUMS
-          mkdir check
-          tar -xzf eudic-macos-arm64.tar.gz -C check
-          test "$(check/eudic --version)" = "eudic ${GITHUB_REF_NAME#v}"
+          scripts/package-release.sh "$TARGET" "${GITHUB_REF_NAME#v}" "$PWD"
 
-      - name: Publish the CLI and checksum
+      - name: Publish the CLI, Codex plugin, and checksum
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > release-notes.md <<EOF
-          Apple silicon macOS release of the \`eudic\` command.
+          Apple silicon macOS release of the \`eudic\` command and Codex plugin.
 
           [Installation guide](https://github.com/gameofby/eudic-cli/blob/main/INSTALL.md)
           EOF
