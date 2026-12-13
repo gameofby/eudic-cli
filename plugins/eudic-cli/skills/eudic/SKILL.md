@@ -7,9 +7,11 @@ Run `eudic-cli` in the shell. If the shell cannot find it, check
 `~/.local/bin/eudic-cli` and `~/.cargo/bin/eudic-cli`. If the executable is
 missing, refer to https://github.com/gameofby/eudic-cli#install.
 
-The CLI reads `EUDIC_API_TOKEN` from its environment. Keep the token out of
-commands, logs, and chat. If it is missing, ask the user to set it in the
-environment that starts Codex. Help and version checks work without a token.
+On macOS, the CLI reads the token from Keychain for the official API.
+For setup or replacement, run `eudic-cli login` and let the user enter the
+token in the masked dialog. Never inspect the dialog, clipboard, or token.
+`EUDIC_API_TOKEN` takes priority and is required on other platforms or for
+custom API origins. Keep credentials out of commands, logs, and chat.
 
 Use English by default. For French, German, or Spanish, add `--language fr`,
 `--language de`, or `--language es` to each command.
