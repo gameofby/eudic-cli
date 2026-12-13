@@ -1,4 +1,4 @@
-name: Release CLI
+name: Release Eudic
 on:
   push:
     tags: ['v*']
@@ -11,21 +11,27 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Test the workspace
         run: cargo test --workspace --locked
-      - name: Build and verify the Apple silicon binary
+      - name: Build the Apple silicon CLI and Codex plugin
         run: |
-          cargo build --release --locked --target aarch64-apple-darwin -p eudic-cli
-          cp target/aarch64-apple-darwin/release/eudic-cli eudic-cli-macos-arm64
-          test "$(./eudic-cli-macos-arm64 --version)" = "eudic-cli ${GITHUB_REF_NAME#v}"
-          shasum -a 256 eudic-cli-macos-arm64 > SHA256SUMS
-      - name: Publish the binary and checksum
+          cargo build --release --locked --target aarch64-apple-darwin -p eudic
+          mkdir -p plugins/eudic/bin
+          cp target/aarch64-apple-darwin/release/eudic plugins/eudic/bin/eudic
+          test "$(plugins/eudic/bin/eudic --version)" = "eudic ${GITHUB_REF_NAME#v}"
+          test -s plugins/eudic/skills/eudic/SKILL.md
+          COPYFILE_DISABLE=1 tar -czf eudic-macos-arm64.tar.gz .agents/plugins/marketplace.json plugins/eudic
+          shasum -a 256 eudic-macos-arm64.tar.gz > SHA256SUMS
+          mkdir check
+          tar -xzf eudic-macos-arm64.tar.gz -C check
+          check/plugins/eudic/bin/eudic --help
+      - name: Publish the plugin and checksum
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" eudic-cli-macos-arm64 SHA256SUMS \
-            --verify-tag --title "eudic-cli $GITHUB_REF_NAME" \
-            --notes "macOS on Apple silicon. See the README for installation and Keychain setup."
+          gh release create "$GITHUB_REF_NAME" eudic-macos-arm64.tar.gz SHA256SUMS \
+            --verify-tag --title "Eudic $GITHUB_REF_NAME" \
+            --notes 'Apple silicon Mac. Includes the eudic command and Codex skill. [Installation guide](https://github.com/gameofby/eudic-cli/blob/main/INSTALL.md)'
