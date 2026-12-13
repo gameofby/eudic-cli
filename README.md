@@ -47,3 +47,19 @@ cargo test --workspace --locked
 ```
 
 The integration tests run the compiled CLI against a local HTTP server. They use a test token and can run without an Eudic account. The default API origin is `https://api.frdic.com`. Set `EUDIC_API_BASE_URL` to use another server. Use an HTTPS origin or an HTTP origin at `127.0.0.1` or `[::1]`.
+
+## Install the Codex plugin
+
+Run these commands from the repository root. The plugin supplies the Eudic
+skill. The skill calls the Rust executable on your PATH.
+
+```sh
+cargo install --locked --path .
+codex plugin marketplace add "$PWD"
+codex plugin add eudic-cli@gameofby-eudic
+codex plugin list --marketplace gameofby-eudic
+```
+
+Keep the checkout in place for local marketplace updates. Set
+`EUDIC_API_TOKEN` in the environment that starts Codex. Restart the desktop
+app and open a new chat. Try “List my Eudic studylists.”

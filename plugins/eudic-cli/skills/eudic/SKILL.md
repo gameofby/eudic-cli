@@ -1,0 +1,33 @@
+---
+name: eudic
+description: Use Eudic (欧路词典) to list and manage the user's studylists (生词本), saved words, and word notes (笔记).
+---
+
+Run `eudic-cli` in the shell. If the shell cannot find it, check
+`~/.local/bin/eudic-cli` and `~/.cargo/bin/eudic-cli`. If the executable is
+missing, refer to https://github.com/gameofby/eudic-cli#install.
+
+The CLI reads `EUDIC_API_TOKEN` from its environment. Keep the token out of
+commands, logs, and chat. If it is missing, ask the user to set it in the
+environment that starts Codex. Help and version checks work without a token.
+
+Use English by default. For French, German, or Spanish, add `--language fr`,
+`--language de`, or `--language es` to each command.
+
+- Use `studylists list` to resolve a name to an ID. Preserve the ID exactly.
+  ID 0 selects the default studylist. If names are ambiguous, ask which ID to use.
+- Use `studylists create NAME`, `studylists rename ID NEW_NAME`, or
+  `studylists delete ID CURRENT_NAME` for requested changes.
+- Use `words list ID` or `words get WORD` to read saved words.
+  Use `words add ID WORD...` or `words remove ID WORD...` for a batch.
+  Use `words save WORD` with optional `--context TEXT`, `--star NUMBER`,
+  and repeated `--category-id ID` options for one word.
+- Use `notes list`, `notes get WORD`, `notes save WORD TEXT`, or `notes delete WORD`.
+
+Pass each phrase and note as a single, safely quoted argument. For complete
+word or note lists, start at `--page 0 --page-size 100` and advance until a
+page has fewer than 100 entries. Report any incomplete results.
+
+Make only the changes the user requests. Check the exit status before reporting
+success. Read JSON from standard output. A successful delete can return empty
+output. If a write times out, check the current state before retrying.
