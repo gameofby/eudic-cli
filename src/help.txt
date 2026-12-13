@@ -6,12 +6,12 @@ INSTALL OR UPDATE
 
 FIRST USE
   1. Get a token at https://my.eudic.net/OpenAPI/Authorization.
-  2. On macOS, run eudic login.
+  2. On macOS, run eudic auth login.
   3. Paste the token into the masked macOS dialog. Select Save.
-  4. Verify access with eudic studylists list.
+  4. Verify access with eudic auth status.
 
   Keep tokens out of chat, command arguments, screenshots, and logs.
-  On macOS, eudic login stores the token in Keychain.
+  On macOS, eudic auth login stores the token in Keychain.
   EUDIC_API_TOKEN overrides Keychain. It is required outside macOS or when
   EUDIC_API_BASE_URL points to a server other than https://api.frdic.com.
 

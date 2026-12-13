@@ -6,12 +6,17 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.7] - 2026-12-13
+
+- Added `eudic auth login` for macOS Keychain storage and `eudic auth status` to check the active credential.
+- Kept `eudic login` as a shortcut.
+
 ## [0.0.6] - 2026-12-13
 
 ### Changed
 
 - Changed Keychain reads and writes to use the stable macOS `security` helper.
-- Removed repeated Keychain approval prompts after CLI and plugin updates.
+- Reused the system helper identity for Keychain approval across CLI and plugin updates.
 
 ## [0.0.5] - 2026-12-13
 

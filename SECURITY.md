@@ -4,7 +4,7 @@
 
 The CLI protects the Eudic token with these rules.
 
-- `eudic login` reads the token through a hidden macOS dialog.
+- `eudic auth login` reads the token through a hidden macOS dialog.
 - The CLI stores the token in macOS Keychain.
 - Keychain access uses the stable Apple-signed `/usr/bin/security` helper.
 - The CLI marks the authorization header as sensitive.
@@ -13,6 +13,10 @@ The CLI protects the Eudic token with these rules.
 
 Do not put a token in a public issue, chat, screenshot, or source file.
 Use the masked dialog for a local macOS installation.
+
+Keychain applies access approval to the system helper. If you grant it
+permanent access, another local process can use that helper to read the item
+while the Keychain is unlocked.
 
 ## Supported versions
 

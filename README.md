@@ -46,9 +46,10 @@ The complete instructions are in [INSTALL.md](INSTALL.md).
 2. Sign in to your Eudic account.
 3. Select **获取授权** or the authorization button.
 4. Copy the token.
-5. Run `eudic login`.
+5. Run `eudic auth login`.
 6. Paste the token into the private macOS dialog.
 7. Select **Save**.
+8. Run `eudic auth status` to check the connection.
 
 The token is stored in macOS Keychain under the service name `eudic-cli`.
 The CLI uses the stable macOS `security` helper for Keychain access.

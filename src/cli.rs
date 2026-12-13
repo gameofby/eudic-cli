@@ -43,6 +43,11 @@ impl Language {
 
 #[derive(Debug, Subcommand)]
 pub(crate) enum Command {
+    /// Manage Eudic authentication
+    Auth {
+        #[command(subcommand)]
+        action: AuthAction,
+    },
     /// Save or replace the Eudic token in macOS Keychain
     #[cfg(target_os = "macos")]
     Login,
@@ -61,6 +66,15 @@ pub(crate) enum Command {
         #[command(subcommand)]
         action: NoteAction,
     },
+}
+
+#[derive(Debug, Subcommand)]
+pub(crate) enum AuthAction {
+    /// Save or replace the Eudic token in macOS Keychain
+    #[cfg(target_os = "macos")]
+    Login,
+    /// Check that Eudic accepts the active credential
+    Status,
 }
 
 #[derive(Debug, Subcommand)]

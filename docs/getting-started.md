@@ -75,7 +75,7 @@ Keep the token out of chat and screenshots.
 Run this command.
 
 ```sh
-eudic login
+eudic auth login
 ```
 
 A private macOS dialog opens.
@@ -98,11 +98,10 @@ The service name keeps compatibility with earlier CLI releases.
 Use this command to test the saved token without environment overrides.
 
 ```sh
-env -u EUDIC_API_TOKEN -u EUDIC_API_BASE_URL eudic studylists list
+env -u EUDIC_API_TOKEN -u EUDIC_API_BASE_URL eudic auth status
 ```
 
-The output is JSON.
-An empty list is a valid result.
+The command prints `{"authenticated": true}` when Eudic accepts the token.
 
 macOS can ask for Keychain access after an upgrade.
 Select **Always Allow** one time if the dialog names `/usr/bin/security`.
@@ -111,7 +110,7 @@ updates do not create a new Keychain application identity.
 
 ### Replace the token
 
-Run `eudic login` again.
+Run `eudic auth login` again.
 Paste the new token into the private dialog.
 The CLI replaces the Keychain item.
 
@@ -133,7 +132,7 @@ State the target studylist and the exact change.
 > Add “serendipity” to my default English studylist. If it already has a note, show the note before you change it.
 
 Codex operates on the same Mac account.
-It uses the Keychain token that you saved with `eudic login`.
+It uses the Keychain token that you saved with `eudic auth login`.
 
 Check the plugin installation.
 
@@ -285,8 +284,8 @@ Delete this item.
 | The download fails | Check network access to GitHub. Run the installer again. |
 | The checksum fails | Do not install the file. Download the release again. |
 | Codex plugin installation fails | Run `codex --version`, then run the installer again. |
-| The login dialog does not open | Run `eudic login` from a local Terminal session. |
-| Eudic returns HTTP 401 | Create a current token and run `eudic login` again. |
+| The login dialog does not open | Run `eudic auth login` from a local Terminal session. |
+| Eudic returns HTTP 401 | Create a current token and run `eudic auth login` again. |
 | Eudic returns HTTP 403 | Check the Eudic account permission. |
 | Eudic returns HTTP 429 | Wait for the rate limit to reset. |
 | Codex cannot find `eudic` | Send Codex the complete path `~/.local/bin/eudic`. |

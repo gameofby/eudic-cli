@@ -55,10 +55,12 @@ pub(crate) mod keychain {
         let output = Command::new(SECURITY)
             .args(["find-generic-password", "-s", SERVICE, "-a", ACCOUNT, "-w"])
             .output()
-            .context("Cannot read Eudic from Keychain. Run eudic login or set EUDIC_API_TOKEN")?;
+            .context(
+                "Cannot read Eudic from Keychain. Run eudic auth login or set EUDIC_API_TOKEN",
+            )?;
         ensure!(
             output.status.success(),
-            "Cannot read Eudic from Keychain. Run eudic login or set EUDIC_API_TOKEN"
+            "Cannot read Eudic from Keychain. Run eudic auth login or set EUDIC_API_TOKEN"
         );
 
         let raw = String::from_utf8(output.stdout).context("Invalid token in Keychain")?;

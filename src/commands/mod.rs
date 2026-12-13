@@ -3,18 +3,29 @@ mod studylists;
 mod words;
 
 use anyhow::Result;
-use serde_json::Value;
+use serde_json::{Value, json};
 
+#[cfg(target_os = "macos")]
 use crate::auth;
-use crate::cli::{Command, Pagination};
+use crate::cli::{AuthAction, Command, Pagination};
 use crate::client::EudicClient;
 
 pub(crate) fn execute(command: Command, language: &str) -> Result<Option<Value>> {
     match command {
         #[cfg(target_os = "macos")]
-        Command::Login => {
+        Command::Login
+        | Command::Auth {
+            action: AuthAction::Login,
+        } => {
             auth::keychain::login()?;
             Ok(None)
+        }
+        Command::Auth {
+            action: AuthAction::Status,
+        } => {
+            let api = EudicClient::from_env()?;
+            api.get("category", &[("language", language)])?;
+            Ok(Some(json!({"authenticated": true})))
         }
         Command::Studylists { action } => studylists::execute(action, language),
         Command::Words { action } => words::execute(action, language),

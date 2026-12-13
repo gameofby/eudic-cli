@@ -454,13 +454,46 @@ fn refuses_redirects() {
 #[cfg(target_os = "macos")]
 #[test]
 fn login_help_describes_keychain_without_opening_a_dialog() {
-    let output = cli().args(["login", "--help"]).output().unwrap();
-    assert!(output.status.success());
-    assert!(
-        String::from_utf8(output.stdout)
-            .unwrap()
-            .contains("Keychain")
+    for args in [&["auth", "login", "--help"][..], &["login", "--help"]] {
+        let output = cli().args(args).output().unwrap();
+        assert!(output.status.success());
+        assert!(
+            String::from_utf8(output.stdout)
+                .unwrap()
+                .contains("Keychain")
+        );
+    }
+}
+
+#[test]
+fn auth_status_checks_credentials_without_printing_account_data() {
+    let mut server = Server::new();
+    let request = server
+        .mock("GET", "/api/open/v1/studylist/category?language=en")
+        .match_header("authorization", "NIS test-token")
+        .with_body(r#"{"data":[{"name":"Private studylist"}]}"#)
+        .create();
+
+    assert_json(
+        run(&server, &["auth", "status"]),
+        json!({"authenticated": true}),
     );
+    request.assert();
+    request.remove();
+
+    let rejected = server
+        .mock("GET", "/api/open/v1/studylist/category?language=en")
+        .match_header("authorization", "NIS test-token")
+        .with_status(401)
+        .with_body("test-token")
+        .create();
+    let output = run(&server, &["auth", "status"]);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(output.stdout.is_empty());
+    let error = String::from_utf8(output.stderr).unwrap();
+    assert!(error.contains("HTTP 401"));
+    assert!(!error.contains("test-token"));
+    rejected.assert();
 }
 
 #[test]

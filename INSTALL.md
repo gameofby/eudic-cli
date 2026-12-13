@@ -87,7 +87,7 @@ Do not send it in a chat, screenshot, issue, or terminal command.
 Run this command.
 
 ```sh
-eudic login
+eudic auth login
 ```
 
 The command opens a macOS dialog with a hidden answer field.
@@ -106,11 +106,10 @@ If macOS asks for Keychain access later, confirm that the `eudic` command is the
 Run this command.
 
 ```sh
-eudic studylists list
+eudic auth status
 ```
 
-Successful output is JSON.
-An empty list is a valid result.
+The command prints `{"authenticated": true}` when Eudic accepts the token.
 HTTP 401 usually means the token is not valid.
 HTTP 403 usually means the token does not have the required permission.
 
@@ -149,7 +148,7 @@ The plugin includes these files.
 
 Run the Terminal install command again.
 The installer replaces the executable and plugin and keeps the Keychain token.
-Use `eudic login` only when you need a new token.
+Use `eudic auth login` only when you need a new token.
 
 ## Remove
 
