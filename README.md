@@ -12,7 +12,9 @@ cargo install --locked --path .
 
 ## Set up access
 
-Get an [Eudic API token](https://my.eudic.net/OpenAPI/Authorization). Set the `EUDIC_API_TOKEN` environment variable to the token. The CLI accepts the bare token or the full value with the `NIS ` prefix.
+Get an [Eudic API token](https://my.eudic.net/OpenAPI/Authorization). On macOS, run `eudic-cli login` and paste the token into the masked dialog. Select **Save** to create or replace the Keychain entry for service `eudic-cli` and account `api.frdic.com`. Run `eudic-cli studylists list` to check access.
+
+On other platforms, set `EUDIC_API_TOKEN`. This variable takes priority on macOS and is required for custom API origins. The CLI accepts the bare token or the full value with the `NIS ` prefix.
 
 ## Commands
 
@@ -60,6 +62,5 @@ codex plugin add eudic-cli@gameofby-eudic
 codex plugin list --marketplace gameofby-eudic
 ```
 
-Keep the checkout in place for local marketplace updates. Set
-`EUDIC_API_TOKEN` in the environment that starts Codex. Restart the desktop
+Keep the checkout in place for local marketplace updates. Use the access instructions above. Restart the desktop
 app and open a new chat. Try “List my Eudic studylists.”

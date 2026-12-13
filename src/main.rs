@@ -1,4 +1,5 @@
 mod api;
+mod auth;
 
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -41,6 +42,9 @@ impl Language {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Save or replace the Eudic token in macOS Keychain
+    #[cfg(target_os = "macos")]
+    Login,
     /// Manage studylists
     Studylists {
         #[command(subcommand)]
@@ -143,92 +147,102 @@ enum NoteAction {
 }
 
 fn run(cli: Cli) -> Result<()> {
-    let api = Api::from_env()?;
     let language = cli.language.code();
     let response = match cli.command {
-        Command::Studylists { action } => match action {
-            StudylistAction::List => api.get("category", &[("language", language)])?,
-            StudylistAction::Create { name } => api.write(
-                Method::POST,
-                "category",
-                json!({"language": language, "name": name}),
-            )?,
-            StudylistAction::Rename { id, name } => api.write(
-                Method::PATCH,
-                "category",
-                json!({"id": id, "language": language, "name": name}),
-            )?,
-            StudylistAction::Delete { id, name } => api.write(
-                Method::DELETE,
-                "category",
-                json!({"id": id, "language": language, "name": name}),
-            )?,
-        },
-        Command::Words { action } => match action {
-            WordAction::List {
-                studylist_id,
-                pagination,
-            } => pagination.get(
-                &api,
-                "words",
-                &[("language", language), ("category_id", &studylist_id)],
-            )?,
-            WordAction::Get { word } => {
-                api.get("word", &[("language", language), ("word", &word)])?
+        #[cfg(target_os = "macos")]
+        Command::Login => return auth::keychain::login(),
+        Command::Studylists { action } => {
+            let api = Api::from_env()?;
+            match action {
+                StudylistAction::List => api.get("category", &[("language", language)])?,
+                StudylistAction::Create { name } => api.write(
+                    Method::POST,
+                    "category",
+                    json!({"language": language, "name": name}),
+                )?,
+                StudylistAction::Rename { id, name } => api.write(
+                    Method::PATCH,
+                    "category",
+                    json!({"id": id, "language": language, "name": name}),
+                )?,
+                StudylistAction::Delete { id, name } => api.write(
+                    Method::DELETE,
+                    "category",
+                    json!({"id": id, "language": language, "name": name}),
+                )?,
             }
-            WordAction::Save {
-                word,
-                star,
-                context,
-                category_ids,
-            } => {
-                let mut body = json!({"language": language, "word": word});
-                if let Some(star) = star {
-                    body["star"] = json!(star);
+        }
+        Command::Words { action } => {
+            let api = Api::from_env()?;
+            match action {
+                WordAction::List {
+                    studylist_id,
+                    pagination,
+                } => pagination.get(
+                    &api,
+                    "words",
+                    &[("language", language), ("category_id", &studylist_id)],
+                )?,
+                WordAction::Get { word } => {
+                    api.get("word", &[("language", language), ("word", &word)])?
                 }
-                if let Some(context) = context {
-                    body["context_line"] = json!(context);
+                WordAction::Save {
+                    word,
+                    star,
+                    context,
+                    category_ids,
+                } => {
+                    let mut body = json!({"language": language, "word": word});
+                    if let Some(star) = star {
+                        body["star"] = json!(star);
+                    }
+                    if let Some(context) = context {
+                        body["context_line"] = json!(context);
+                    }
+                    if !category_ids.is_empty() {
+                        body["category_ids"] = json!(category_ids);
+                    }
+                    api.write(Method::POST, "word", body)?
                 }
-                if !category_ids.is_empty() {
-                    body["category_ids"] = json!(category_ids);
+                WordAction::Add {
+                    studylist_id,
+                    words,
+                } => api.write(
+                    Method::POST,
+                    "words",
+                    json!({"language": language, "category_id": studylist_id, "words": words}),
+                )?,
+                WordAction::Remove {
+                    studylist_id,
+                    words,
+                } => api.write(
+                    Method::DELETE,
+                    "words",
+                    json!({"language": language, "category_id": studylist_id, "words": words}),
+                )?,
+            }
+        }
+        Command::Notes { action } => {
+            let api = Api::from_env()?;
+            match action {
+                NoteAction::List { pagination } => {
+                    pagination.get(&api, "notes", &[("language", language)])?
                 }
-                api.write(Method::POST, "word", body)?
+                NoteAction::Get { word } => {
+                    api.get("note", &[("language", language), ("word", &word)])?
+                }
+                NoteAction::Save { word, note } => api.write(
+                    Method::POST,
+                    "note",
+                    json!({"language": language, "word": word, "note": note}),
+                )?,
+                NoteAction::Delete { word } => api.write(
+                    Method::DELETE,
+                    "note",
+                    json!({"language": language, "word": word}),
+                )?,
             }
-            WordAction::Add {
-                studylist_id,
-                words,
-            } => api.write(
-                Method::POST,
-                "words",
-                json!({"language": language, "category_id": studylist_id, "words": words}),
-            )?,
-            WordAction::Remove {
-                studylist_id,
-                words,
-            } => api.write(
-                Method::DELETE,
-                "words",
-                json!({"language": language, "category_id": studylist_id, "words": words}),
-            )?,
-        },
-        Command::Notes { action } => match action {
-            NoteAction::List { pagination } => {
-                pagination.get(&api, "notes", &[("language", language)])?
-            }
-            NoteAction::Get { word } => {
-                api.get("note", &[("language", language), ("word", &word)])?
-            }
-            NoteAction::Save { word, note } => api.write(
-                Method::POST,
-                "note",
-                json!({"language": language, "word": word, "note": note}),
-            )?,
-            NoteAction::Delete { word } => api.write(
-                Method::DELETE,
-                "note",
-                json!({"language": language, "word": word}),
-            )?,
-        },
+        }
     };
     if let Some(response) = response {
         let mut stdout = io::stdout().lock();

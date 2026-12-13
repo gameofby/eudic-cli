@@ -366,7 +366,11 @@ fn help_and_version_work_without_credentials() {
 
 #[test]
 fn missing_token_and_invalid_arguments_fail_before_sending_requests() {
-    let output = cli().args(["studylists", "list"]).output().unwrap();
+    let output = cli()
+        .env("EUDIC_API_BASE_URL", "http://127.0.0.1:1")
+        .args(["studylists", "list"])
+        .output()
+        .unwrap();
     assert_eq!(output.status.code(), Some(1));
     assert!(output.stdout.is_empty());
     assert!(
@@ -444,5 +448,17 @@ fn refuses_redirects() {
         String::from_utf8(output.stderr)
             .unwrap()
             .contains("HTTP 302")
+    );
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn login_help_describes_keychain_without_opening_a_dialog() {
+    let output = cli().args(["login", "--help"]).output().unwrap();
+    assert!(output.status.success());
+    assert!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .contains("Keychain")
     );
 }

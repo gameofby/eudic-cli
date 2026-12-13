@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, ensure};
 use reqwest::blocking::{Client, RequestBuilder};
-use reqwest::header::{AUTHORIZATION, HeaderMap, HeaderValue};
+use reqwest::header::{AUTHORIZATION, HeaderMap};
 use reqwest::{Method, StatusCode, Url, redirect::Policy};
 use serde_json::Value;
 
@@ -16,15 +16,6 @@ pub struct Api {
 
 impl Api {
     pub fn from_env() -> Result<Self> {
-        let token = env::var("EUDIC_API_TOKEN")
-            .context("Set EUDIC_API_TOKEN to your Eudic authorization token")?;
-        let token = token.trim();
-        let token = token.strip_prefix("NIS ").unwrap_or(token).trim();
-        ensure!(!token.is_empty(), "EUDIC_API_TOKEN is empty");
-        let mut authorization = HeaderValue::from_str(&format!("NIS {token}"))
-            .context("EUDIC_API_TOKEN contains invalid header characters")?;
-        authorization.set_sensitive(true);
-
         let origin = match env::var("EUDIC_API_BASE_URL") {
             Ok(value) => value,
             Err(env::VarError::NotPresent) => DEFAULT_ORIGIN.into(),
@@ -43,6 +34,8 @@ impl Api {
             "EUDIC_API_BASE_URL must be an HTTPS origin or an HTTP loopback origin"
         );
 
+        let authorization =
+            crate::auth::authorization(origin.as_str() == "https://api.frdic.com/")?;
         let mut headers = HeaderMap::new();
         headers.insert(AUTHORIZATION, authorization);
         let client = Client::builder()
