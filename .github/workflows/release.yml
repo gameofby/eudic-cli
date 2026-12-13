@@ -1,7 +1,8 @@
-name: Release Eudic
+name: Release
+
 on:
   push:
-    tags: ['v*']
+    tags: ["v*"]
 
 permissions:
   contents: write
@@ -10,28 +11,55 @@ jobs:
   release:
     runs-on: macos-15
     timeout-minutes: 20
+    env:
+      TARGET: aarch64-apple-darwin
     steps:
-      - uses: actions/checkout@v6
+      - name: Check out the release tag
+        uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - name: Test the workspace
-        run: cargo test --workspace --locked
-      - name: Build the Apple silicon CLI and Codex plugin
+
+      - name: Show the pinned Rust toolchain
+        run: rustup show
+
+      - name: Add the Apple silicon target
+        run: rustup target add "$TARGET"
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Run tests
+        run: cargo test --all-targets --locked
+
+      - name: Build and package the CLI
         run: |
-          cargo build --release --locked --target aarch64-apple-darwin -p eudic
-          mkdir -p plugins/eudic/bin
-          cp target/aarch64-apple-darwin/release/eudic plugins/eudic/bin/eudic
-          test "$(plugins/eudic/bin/eudic --version)" = "eudic ${GITHUB_REF_NAME#v}"
-          test -s plugins/eudic/skills/eudic/SKILL.md
-          COPYFILE_DISABLE=1 tar -czf eudic-macos-arm64.tar.gz .agents/plugins/marketplace.json plugins/eudic
+          cargo build --release --locked --target "$TARGET"
+          mkdir -p staging
+          cp "target/$TARGET/release/eudic" staging/eudic
+          chmod 755 staging/eudic
+          test "$(staging/eudic --version)" = "eudic ${GITHUB_REF_NAME#v}"
+          COPYFILE_DISABLE=1 tar -czf eudic-macos-arm64.tar.gz -C staging eudic
           shasum -a 256 eudic-macos-arm64.tar.gz > SHA256SUMS
           mkdir check
           tar -xzf eudic-macos-arm64.tar.gz -C check
-          check/plugins/eudic/bin/eudic --help
-      - name: Publish the plugin and checksum
+          test "$(check/eudic --version)" = "eudic ${GITHUB_REF_NAME#v}"
+
+      - name: Publish the CLI and checksum
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" eudic-macos-arm64.tar.gz SHA256SUMS \
-            --verify-tag --title "Eudic $GITHUB_REF_NAME" \
-            --notes 'Apple silicon Mac. Includes the eudic command and Codex skill. [Installation guide](https://github.com/gameofby/eudic-cli/blob/main/INSTALL.md)'
+          cat > release-notes.md <<EOF
+          Apple silicon macOS release of the \`eudic\` command.
+
+          [Installation guide](https://github.com/gameofby/eudic-cli/blob/main/INSTALL.md)
+          EOF
+          gh release create "$GITHUB_REF_NAME" \
+            eudic-macos-arm64.tar.gz \
+            SHA256SUMS \
+            --verify-tag \
+            --title "Eudic ${GITHUB_REF_NAME}" \
+            --notes-file release-notes.md

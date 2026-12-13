@@ -1,135 +1,268 @@
-# Start using Eudic with Codex
+# Eudic CLI user guide
 
-You can ask Codex to work with your Eudic (欧路词典) vocabulary and notes.
-The first example reads five words. It leaves your lists and notes intact.
+The `eudic` command reads and changes Eudic studylists, saved words, and notes.
+It works in Terminal and in a local Codex chat.
 
-## What you need
+## Requirements
 
-- **An Apple silicon Mac.** Open the Apple menu and select **About This Mac**.
-  Look for an Apple M-series chip. The download targets macOS on Apple silicon.
-- **A local Codex session.** Open Codex on that Mac. Use the same macOS account
-  each time so the app can access your Keychain. If you only want the command,
-  skip to [Terminal installation](#terminal-installation).
-- **Your Eudic account.** Use the account that holds your synced vocabulary.
+- An Apple silicon Mac
+- macOS
+- An Eudic account
+- Permission to use the Eudic Open API
 
-## 1. Ask Codex to install Eudic
+The current release contains an Apple silicon macOS executable.
 
-Copy the message below into a new local chat.
+## Install
 
-> Follow https://github.com/gameofby/eudic-cli/blob/main/INSTALL.md to install Eudic on this Mac. Run `eudic help`. Open the secure login window and check that you can read my studylists.
+### Use Codex
 
-如果你习惯用中文，可以发送这句话：
+Open a local Codex chat.
+Send this message.
 
-> 请按 https://github.com/gameofby/eudic-cli/blob/main/INSTALL.md 在这台 Mac 上安装欧路词典工具，运行 `eudic help`。打开密码输入框让我填写授权码，再检查能否读取生词本。
+> Install the Eudic CLI from https://github.com/gameofby/eudic-cli/blob/main/INSTALL.md. Run `eudic help`. Help me save my Eudic token with the private macOS dialog.
 
-Codex downloads the [Mac package](https://github.com/gameofby/eudic-cli/releases/latest/download/eudic-macos-arm64.tar.gz)
-and checks its checksum. If you see a permission request, review the download
-and installation paths. The installer puts `eudic` in `~/.local/bin`.
+For a Chinese session, send this message.
 
-Ask Codex to run `eudic help`. The command explains how to read and update
-your data. It works before you sign in and requires no extra skill.
+> 请按 https://github.com/gameofby/eudic-cli/blob/main/INSTALL.md 安装欧路词典命令行工具。运行 `eudic help`，然后打开私密对话框，让我保存欧路词典授权码。
 
-## 2. Get your token and save it privately
+The URL gives Codex the full installation process.
+You do not need to clone the repository.
 
-1. Open [Eudic Open API](https://my.eudic.net/OpenAPI/Doc_Index) and select
-   **获取授权**. You can also go straight to the
-   [authorization page](https://my.eudic.net/OpenAPI/Authorization).
-2. If you see **登录**, sign in. If you land on your account home page,
-   open the authorization link again.
-3. Copy the token. If it begins with `NIS `, copy the entire value.
-4. Return to your Mac's **Eudic CLI** dialog. Paste the token into the
-   masked field and select **Save**. Keep the token out of chat and screenshots.
-   If the dialog is missing, ask Codex to run `eudic login`.
-5. Ask Codex to check the connection. If macOS requests Keychain access,
-   check that `eudic` is the requesting app before selecting **Allow**.
+### Use Terminal
 
-Saving the token and checking it are separate steps. A successful check means
-Eudic returned your list data. An empty list is a valid result. The words
-and notes you ask Codex to retrieve can appear in your conversation.
-
-## 3. Try your first request
-
-Try one of these requests in the same chat.
-
-> Run `eudic help`. Then show five words from my default English Eudic studylist.
-> Give me a short example sentence for each word.
-
-> 运行 `eudic help`，然后列出我的法语生词本，让我选一个。用里面的单词出一道填空题，先别告诉我答案。
-
-To save something, tell Codex which studylist to use. This example changes
-your account.
-
-> Add “serendipity” to my default English studylist. If it already has a note, show it to me first. Otherwise, save “A happy discovery by chance” as a note.
-
-## Troubleshooting
-
-If Codex cannot find the command, ask it to run `~/.local/bin/eudic help`.
-
-| What you see | What to do |
-| --- | --- |
-| Codex cannot open the installation link | Give it the [raw instructions](https://raw.githubusercontent.com/gameofby/eudic-cli/main/INSTALL.md) in a local session with network access. |
-| The download or checksum check fails | Ask Codex to retry the full installation. Stop if the checksum fails again. |
-| The login window does not appear | Confirm that Codex is running on this Mac. Ask it to run `~/.local/bin/eudic login`. |
-| Eudic returns HTTP 401 | Check that you used the correct account. Ask Codex to open the login window again and paste a current token there. |
-| Eudic returns HTTP 403 or 429 | Check your account permissions and Eudic request limits. Wait before retrying. |
-| The list is empty | Check the account, language, and sync status in Eudic. Ask for the list names before selecting one. |
-
-## Terminal installation
-
-For a direct download, use the [Apple silicon archive](https://github.com/gameofby/eudic-cli/releases/latest/download/eudic-macos-arm64.tar.gz).
-It contains the executable at `plugins/eudic/bin/eudic`, the skill, and
-plugin metadata. Downloading the archive alone does not register the plugin.
-
-To install only the command, open Terminal with Command–Space and run this
-block. The [installer](https://github.com/gameofby/eudic-cli/blob/main/install.sh)
-downloads the archive and verifies its SHA-256 checksum. Omit `--cli-only`
-to install the Codex plugin too.
+Run this command.
 
 ```sh
-installer="$(mktemp)" &&
-  curl -fsSL https://raw.githubusercontent.com/gameofby/eudic-cli/main/install.sh -o "$installer" &&
-  /bin/sh "$installer" --cli-only
+installer="$(mktemp)" && curl -fsSL https://raw.githubusercontent.com/gameofby/eudic-cli/main/install.sh -o "$installer" && sh "$installer"
 ```
 
-Check the version, sign in using step 2, and list your words.
+The installer uses the latest GitHub release.
+It verifies `SHA256SUMS` before installation.
+It installs the command at `~/.local/bin/eudic`.
+
+Open a new terminal window.
+Check the installation.
 
 ```sh
-export PATH="$HOME/.local/bin:$PATH"
 eudic --version
-eudic login
-eudic studylists list
-eudic words list 0 --page 0 --page-size 5
+eudic help
 ```
 
-For future Terminal windows, include the `export PATH` line in your shell
-profile. The default zsh configuration file is `~/.zshrc`.
+If your current shell cannot find `eudic`, use the complete path.
 
-The default studylist ID is `0`. Copy other IDs exactly. The first page is
-`0`. Use `--language en` (English), `fr` (French), `de` (German), or `es`
-(Spanish). For example, run `eudic --language fr studylists list`.
-See the [command examples](../README.md#commands) for more options.
+```sh
+"$HOME/.local/bin/eudic" help
+```
 
-For scripts, `EUDIC_API_TOKEN` takes priority over Keychain. The CLI reads
-Keychain only for `https://api.frdic.com`. To check the saved token without
-any environment overrides, run the following command.
+## Get the Eudic token
+
+1. Open the [Eudic Open API documentation](https://my.eudic.net/OpenAPI/Doc_Index).
+2. Select **获取授权**.
+3. If Eudic asks you to sign in, complete the sign-in.
+4. Return to the [authorization page](https://my.eudic.net/OpenAPI/Authorization) if necessary.
+5. Copy the token.
+
+The token can start with `NIS `.
+Copy the complete value.
+Keep the token out of chat and screenshots.
+
+## Save the token
+
+Run this command.
+
+```sh
+eudic login
+```
+
+A private macOS dialog opens.
+The field hides the entered text.
+Paste the token into the field.
+Select **Save**.
+
+The command stores the token in macOS Keychain.
+It does not write the token to the terminal, a configuration file, or the repository.
+
+| Keychain field | Value |
+| --- | --- |
+| Service | `eudic-cli` |
+| Account | `api.frdic.com` |
+
+The service name keeps compatibility with earlier CLI releases.
+
+### Check the Keychain
+
+Use this command to test the saved token without environment overrides.
 
 ```sh
 env -u EUDIC_API_TOKEN -u EUDIC_API_BASE_URL eudic studylists list
 ```
 
-## Update or remove Eudic
+The output is JSON.
+An empty list is a valid result.
 
-**Update.** Send the installation message again and ask Codex to check
-the saved token first. For a CLI-only installation, repeat the Terminal
-installation block. macOS may request Keychain access for the new executable.
+macOS can ask for Keychain access after an upgrade.
+Confirm that `eudic` is the requesting application.
 
-**Replace a token.** Ask Codex to open `eudic login` and use the masked field.
+### Replace the token
 
-**Remove the tools.** Ask Codex to remove `~/.local/bin/eudic`. If you also
-installed the optional plugin, ask it to remove `eudic@eudic-releases`,
-the `eudic-releases` marketplace, and `~/.local/share/eudic/marketplace`.
+Run `eudic login` again.
+Paste the new token into the private dialog.
+The CLI replaces the Keychain item.
 
-**Remove the saved token yourself.** In Keychain Access, find the password
-item for account `api.frdic.com` under the original service name `eudic-cli`.
-Delete that item to remove the local copy. Manage the authorization separately
-on [Eudic's site](https://my.eudic.net/OpenAPI/Authorization).
+## Connect to Codex
+
+The executable contains detailed instructions for Codex.
+In a local Codex chat, send this first request.
+
+> Run `eudic help`. Then show my English studylists.
+
+After Codex reads the help, send a task.
+
+> Show five words from my default English studylist. Quiz me one at a time.
+
+You can ask Codex to make a change.
+State the target studylist and the exact change.
+
+> Add “serendipity” to my default English studylist. If it already has a note, show the note before you change it.
+
+Codex operates on the same Mac account.
+It uses the Keychain token that you saved with `eudic login`.
+
+## Commands
+
+### Studylists
+
+```sh
+eudic studylists list
+eudic studylists create "Travel"
+eudic studylists rename STUDY_LIST_ID "French travel"
+eudic studylists delete STUDY_LIST_ID "French travel"
+```
+
+Use the current name when you delete a studylist.
+
+### Words
+
+```sh
+eudic words list 0 --page 0 --page-size 25
+eudic words get hello
+eudic words save hello --star 3 --context "She said hello."
+eudic words add 0 hello "take action"
+eudic words remove 0 hello "take action"
+```
+
+The default studylist ID is `0`.
+Copy other IDs from `eudic studylists list`.
+Keep all digits in an ID.
+
+Use more than one `--category-id` option to save one word in more than one studylist.
+
+```sh
+eudic words save hello --category-id 0 --category-id STUDY_LIST_ID
+```
+
+### Notes
+
+```sh
+eudic notes list --page 0 --page-size 25
+eudic notes get hello
+eudic notes save hello "A common greeting"
+eudic notes delete hello
+```
+
+`notes save` can replace an existing note.
+Read the note first when a replacement is not intended.
+
+## Languages
+
+The language option is global.
+You can put it before or after a subcommand.
+
+```sh
+eudic --language fr studylists list
+eudic studylists list --language fr
+```
+
+| Value | Language |
+| --- | --- |
+| `en` | English |
+| `fr` | French |
+| `de` | German |
+| `es` | Spanish |
+
+## Pagination
+
+Page numbers start at `0`.
+The default page size is `100`.
+
+```sh
+eudic words list 0 --page 0 --page-size 100
+eudic words list 0 --page 1 --page-size 100
+```
+
+Increase the page number by one until the response contains fewer entries than the page size.
+An incomplete pagination result does not prove that the list is empty.
+
+## Output and exit codes
+
+The CLI writes JSON to standard output.
+It writes errors to standard error.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Success |
+| `1` | Runtime error |
+| `2` | Invalid arguments |
+
+HTTP 204 returns no output and exit code `0`.
+After a write timeout, read the current data before you retry the write.
+
+## Environment variables
+
+### `EUDIC_API_TOKEN`
+
+This variable overrides macOS Keychain.
+This variable is necessary on non-macOS systems.
+
+Do not put a token directly in shell history.
+Use the secret facility of your shell or automation system.
+
+### `EUDIC_API_BASE_URL`
+
+This variable changes the API origin for development tests.
+Use an HTTPS origin.
+An HTTP origin is permitted only for loopback addresses.
+The official origin is `https://api.frdic.com`.
+Keychain is used only with the official origin.
+
+## Upgrade
+
+Run the installation command again.
+The installer gets the latest release and verifies its checksum.
+The Keychain token stays in place.
+
+## Uninstall
+
+Remove the executable.
+
+```sh
+rm "$HOME/.local/bin/eudic"
+```
+
+Open **Keychain Access** to remove the saved token.
+Find service `eudic-cli` and account `api.frdic.com`.
+Delete this item.
+
+## Troubleshooting
+
+| Symptom | Action |
+| --- | --- |
+| `zsh: command not found: eudic` | Open a new terminal window or run `export PATH="$HOME/.local/bin:$PATH"`. |
+| The download fails | Check network access to GitHub. Run the installer again. |
+| The checksum fails | Do not install the file. Download the release again. |
+| The login dialog does not open | Run `eudic login` from a local Terminal session. |
+| Eudic returns HTTP 401 | Create a current token and run `eudic login` again. |
+| Eudic returns HTTP 403 | Check the Eudic account permission. |
+| Eudic returns HTTP 429 | Wait for the rate limit to reset. |
+| Codex cannot find `eudic` | Send Codex the complete path `~/.local/bin/eudic`. |
+| The list is empty | Check the account, language, and Eudic sync status. |

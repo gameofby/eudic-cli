@@ -1,18 +1,19 @@
-use anyhow::{Context, Result, ensure};
-use reqwest::header::HeaderValue;
 use std::env;
+
+use anyhow::{Result, ensure};
+use reqwest::header::HeaderValue;
 
 fn normalize(input: &str) -> Result<&str> {
     let input = input.trim();
     let token = input.strip_prefix("NIS ").unwrap_or(input).trim();
     ensure!(
-        !token.is_empty() && token != "NIS" && token.bytes().all(|b| b.is_ascii_graphic()),
+        !token.is_empty() && token != "NIS" && token.bytes().all(|byte| byte.is_ascii_graphic()),
         "Enter a valid Eudic token"
     );
     Ok(token)
 }
 
-pub fn authorization(official_origin: bool) -> Result<HeaderValue> {
+pub(crate) fn authorization(official_origin: bool) -> Result<HeaderValue> {
     let token = match env::var("EUDIC_API_TOKEN") {
         Ok(value) => value,
         Err(env::VarError::NotPresent) => {
@@ -37,32 +38,40 @@ fn header(token: &str) -> Result<HeaderValue> {
 }
 
 #[cfg(target_os = "macos")]
-pub mod keychain {
-    use super::*;
-    use security_framework::passwords::{get_generic_password, set_generic_password};
+pub(crate) mod keychain {
     use std::process::Command;
 
-    // Keep the original service ID so upgrades can read existing tokens.
+    use anyhow::{Context, Result, ensure};
+    use security_framework::passwords::{get_generic_password, set_generic_password};
+
+    use super::normalize;
+
+    // Keep the original service ID so existing installations keep working.
     const SERVICE: &str = "eudic-cli";
     const ACCOUNT: &str = "api.frdic.com";
 
-    pub(super) fn read() -> Result<String> {
+    pub(crate) fn read() -> Result<String> {
         let bytes = get_generic_password(SERVICE, ACCOUNT)
             .context("Cannot read Eudic from Keychain. Run eudic login or set EUDIC_API_TOKEN")?;
         String::from_utf8(bytes).map_err(|_| anyhow::anyhow!("Invalid token in Keychain"))
     }
 
-    pub fn login() -> Result<()> {
-        // Capture the hidden answer through a private pipe. Never forward script output.
+    pub(crate) fn login() -> Result<()> {
+        // Capture the hidden answer through a private pipe. Never forward output.
         let result = Command::new("/usr/bin/osascript")
-            .args(["-e", r#"display dialog "Paste your Eudic API token. Save it in your macOS Keychain?" with title "Eudic CLI" default answer "" with hidden answer buttons {"Cancel", "Save"} default button "Save" cancel button "Cancel""#,
-                   "-e", "return text returned of result"])
+            .args([
+                "-e",
+                r#"display dialog "Paste your Eudic API token. Save it in your macOS Keychain?" with title "Eudic CLI" default answer "" with hidden answer buttons {"Cancel", "Save"} default button "Save" cancel button "Cancel""#,
+                "-e",
+                "return text returned of result",
+            ])
             .output()
             .context("Cannot open the Eudic login dialog")?;
         ensure!(
             result.status.success(),
             "Login canceled or dialog unavailable"
         );
+
         let input = std::str::from_utf8(&result.stdout).context("Invalid token encoding")?;
         let token = normalize(input)?;
         set_generic_password(SERVICE, ACCOUNT, token.as_bytes())

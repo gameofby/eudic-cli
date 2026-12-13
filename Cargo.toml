@@ -1,12 +1,20 @@
 [package]
 name = "eudic"
-version = "0.0.3"
+version = "0.0.4"
 edition = "2024"
 rust-version = "1.90"
 description = "Manage Eudic studylists, words, and notes from the command line"
+repository = "https://github.com/gameofby/eudic-cli"
+homepage = "https://github.com/gameofby/eudic-cli"
+documentation = "https://github.com/gameofby/eudic-cli/blob/main/docs/getting-started.md"
+readme = "README.md"
+keywords = ["eudic", "vocabulary", "cli", "flashcards"]
+categories = ["command-line-utilities"]
+publish = false
 
-[workspace]
-members = ["clients/eudic-api"]
+[[bin]]
+name = "eudic"
+path = "src/main.rs"
 
 [dependencies]
 anyhow = "1"
@@ -19,3 +27,13 @@ mockito = "1.7"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 security-framework = "2.11"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+dbg_macro = "warn"
+
+[profile.release]
+lto = "thin"
+strip = true

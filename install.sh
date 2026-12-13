@@ -1,56 +1,59 @@
 #!/bin/sh
-# Install the signed-in user's copy of the Eudic release. No credentials needed.
+# Install the latest GitHub release of the eudic command on Apple silicon macOS.
 set -eu
 
-if [ "$(uname -s)" != Darwin ] || [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" != 1 ]; then
-  echo "This release requires an Apple silicon Mac." >&2
+if [ "$(uname -s)" != Darwin ] ||
+  [ "$(uname -m)" != arm64 ]; then
+  echo "This installer requires an Apple silicon Mac." >&2
   exit 1
 fi
 
-case "${1:-}" in
-  --cli-only) plugin=no ;;
-  "") plugin=yes ;;
-  *) echo "Usage: sh install.sh [--cli-only]" >&2; exit 2 ;;
-esac
-if [ "$plugin" = yes ]; then
-  if ! command -v codex >/dev/null; then
-    PATH="$PATH:/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS:/Applications/Codex.app/Contents/Resources"
-  fi
-  codex plugin add --help >/dev/null || {
-    echo "Install or update Codex CLI first, or use --cli-only." >&2
+install_dir="${EUDIC_INSTALL_DIR:-$HOME/.local/bin}"
+case "$install_dir" in
+  /*) ;;
+  *)
+    echo "EUDIC_INSTALL_DIR must be an absolute path." >&2
     exit 1
-  }
-fi
+    ;;
+esac
 
 release=https://github.com/gameofby/eudic-cli/releases/latest/download
 archive=eudic-macos-arm64.tar.gz
-base="$HOME/.local/share/eudic"
-mkdir -p "$base" "$HOME/.local/bin"
-stage=$(mktemp -d "$base/download.XXXXXXXX")
-trap 'rm -rf "$stage"' EXIT
-cd "$stage"
-curl -fsSL --retry 2 -O "$release/$archive"
-curl -fsSL --retry 2 -O "$release/SHA256SUMS"
-shasum -a 256 -c SHA256SUMS
-mkdir package
-tar -xzf "$archive" -C package
-executable=plugins/eudic/bin/eudic
-test -s package/plugins/eudic/skills/eudic/SKILL.md
-test -s package/.agents/plugins/marketplace.json
-"package/$executable" --version
+stage=$(mktemp -d "${TMPDIR:-/tmp}/eudic-install.XXXXXXXX")
+trap 'rm -rf "$stage"' EXIT HUP INT TERM
 
-destination="$HOME/.local/bin/eudic"
-if [ -e "$destination" ] && ! "$destination" --version 2>/dev/null | grep -q '^eudic '; then
+curl -fsSL --retry 2 "$release/$archive" -o "$stage/$archive"
+curl -fsSL --retry 2 "$release/SHA256SUMS" -o "$stage/SHA256SUMS"
+(
+  cd "$stage"
+  shasum -a 256 -c SHA256SUMS
+)
+tar -xzf "$stage/$archive" -C "$stage"
+test -x "$stage/eudic"
+"$stage/eudic" --version >/dev/null
+
+mkdir -p "$install_dir"
+destination="$install_dir/eudic"
+if [ -e "$destination" ] &&
+  ! "$destination" --version 2>/dev/null | grep -q '^eudic '; then
   echo "An unrelated executable already exists at $destination." >&2
   exit 1
 fi
-if [ "$plugin" = yes ]; then
-  # Keep a stable marketplace path for Codex across release updates.
-  mkdir -p "$base/marketplace"
-  ditto package "$base/marketplace"
-  codex plugin marketplace add "$base/marketplace"
-  codex plugin add eudic@eudic-releases
+
+install -m 755 "$stage/eudic" "$destination"
+
+if [ "$install_dir" = "$HOME/.local/bin" ]; then
+  profile="${ZDOTDIR:-$HOME}/.zshrc"
+  marker="# Added by the Eudic CLI installer"
+  if ! grep -F "$marker" "$profile" >/dev/null 2>&1; then
+    {
+      printf '\n%s\n' "$marker"
+      printf '%s\n' \
+        'case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac'
+    } >>"$profile"
+  fi
 fi
-install -m 755 "package/$executable" "$destination"
+
 "$destination" --version
 echo "Installed $destination"
+echo "Open a new Terminal window, then run: eudic help"

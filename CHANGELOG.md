@@ -1,0 +1,45 @@
+# Changelog
+
+All notable changes to this project are recorded in this file.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+This project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.0.4] - 2026-12-13
+
+### Changed
+
+- Reorganized the package into CLI, authentication, HTTP, configuration, and command modules.
+- Reduced the release archive to the `eudic` executable and its checksum.
+- Reworked the installer for direct installation from a GitHub URL.
+- Added automatic `zsh` path setup for new sessions.
+- Replaced plugin instructions with complete guidance from `eudic help`.
+
+### Removed
+
+- Removed the unused generated OpenAPI client.
+- Removed MCP-era plugin metadata and marketplace setup.
+
+### Added
+
+- Added continuous integration for formatting, Clippy, and tests.
+- Added a security policy and a detailed user guide.
+
+## [0.0.3] - 2026-12-13
+
+### Changed
+
+- Added the complete agent workflow to built-in help.
+
+## [0.0.2] - 2026-12-13
+
+### Changed
+
+- Added the release installation and Keychain login flow.
+
+## [0.0.1] - 2026-12-13
+
+### Added
+
+- Added the first Apple silicon CLI release.

@@ -1,11 +1,21 @@
-First use
-  Get a token at https://my.eudic.net/OpenAPI/Authorization.
-  On macOS, run eudic login. Let the user paste it into the masked Keychain
-  dialog. Keep tokens out of chat, arguments and logs.
+INSTALL OR UPDATE
+  Installation guide:
+  https://github.com/gameofby/eudic-cli/blob/main/INSTALL.md
+  The command is named eudic. The repository is named eudic-cli.
+  To verify the installation, run eudic --version.
+
+FIRST USE
+  1. Get a token at https://my.eudic.net/OpenAPI/Authorization.
+  2. On macOS, run eudic login.
+  3. Paste the token into the masked macOS dialog. Select Save.
+  4. Verify access with eudic studylists list.
+
+  Keep tokens out of chat, command arguments, screenshots, and logs.
+  On macOS, eudic login stores the token in Keychain.
   EUDIC_API_TOKEN overrides Keychain. It is required outside macOS or when
   EUDIC_API_BASE_URL points to a server other than https://api.frdic.com.
 
-Read data
+READ DATA
   eudic studylists list
   eudic words list 0 --page 0 --page-size 5
   eudic words get "take action"
@@ -18,7 +28,7 @@ Read data
   For all words or notes, start at page 0. Increase the page by 1 until a page
   has fewer entries than the page size (default 100). Report incomplete reads.
 
-Change data only when requested
+CHANGE DATA
   eudic studylists create NAME
   eudic studylists rename ID NEW_NAME
   eudic studylists delete ID CURRENT_NAME
@@ -28,16 +38,22 @@ Change data only when requested
   eudic notes save WORD TEXT
   eudic notes delete WORD
 
+  Change account data only when the user asks for the change.
   Quote each phrase or note as one argument. Repeat --category-id to save
   one word in several lists. Saving a note can replace an existing note.
   Example: eudic words add 0 hello "take action"
   Example: eudic notes save hello "A common greeting"
 
-Results
+RESULTS
   Check the exit status first. 0 means success, 1 means a runtime error,
   and 2 means invalid arguments. Errors go to stderr.
   API responses are JSON on stdout. List entries are in the data array.
   HTTP 204 returns empty stdout. After a write timeout, check the current
   state before retrying.
+
+FOR CODEX
+  Run eudic help before a task. Follow this guide for authentication,
+  pagination, changes, and output. Do not inspect the token, Keychain,
+  clipboard, or login dialog contents.
 
 For details on one command, run eudic help words save or eudic notes save --help.
