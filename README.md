@@ -1,2 +1,49 @@
-# eudic-mcp
-A Eudic MCP server for managing notes and glossary along with AI Agents.
+# eudic-cli
+
+Manage Eudic studylists, saved words, and notes from your terminal.
+
+## Install
+
+Install [Rust](https://rust-lang.org/tools/install/), then run this command from the repository root. The repository pins Rust 1.90.
+
+```sh
+cargo install --locked --path .
+```
+
+## Set up access
+
+Get an [Eudic API token](https://my.eudic.net/OpenAPI/Authorization). Set the `EUDIC_API_TOKEN` environment variable to the token. The CLI accepts the bare token or the full value with the `NIS ` prefix.
+
+## Commands
+
+```sh
+eudic-cli studylists list
+eudic-cli studylists create "Travel"
+eudic-cli studylists rename "$STUDYLIST_ID" "French travel"
+eudic-cli studylists delete "$STUDYLIST_ID" "French travel"
+
+eudic-cli words list 0 --page 0 --page-size 25
+eudic-cli words add 0 hello "take action"
+eudic-cli words get hello
+eudic-cli words save hello --star 3 --context "She said hello."
+eudic-cli words remove 0 hello "take action"
+
+eudic-cli notes list --page 0 --page-size 25
+eudic-cli notes save hello "A common greeting"
+eudic-cli notes get hello
+eudic-cli notes delete hello
+```
+
+Set `STUDYLIST_ID` to the ID from `studylists list` or `studylists create`. ID `0` selects the default studylist. To save one word in multiple studylists, repeat the `--category-id` option on `words save`.
+
+The default language is English. Use `--language fr`, `--language de`, or `--language es` to select French, German, or Spanish. Use `eudic-cli <command> --help` to see the available options.
+
+The CLI writes Eudic's JSON response to standard output. A successful HTTP 204 response produces empty output. Errors go to standard error and return a nonzero exit code.
+
+## Local tests
+
+```sh
+cargo test --workspace --locked
+```
+
+The integration tests run the compiled CLI against a local HTTP server. They use a test token and can run without an Eudic account. The default API origin is `https://api.frdic.com`. Set `EUDIC_API_BASE_URL` to use another server. Use an HTTPS origin or an HTTP origin at `127.0.0.1` or `[::1]`.
