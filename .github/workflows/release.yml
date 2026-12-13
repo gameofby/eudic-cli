@@ -15,7 +15,7 @@ jobs:
       TARGET: aarch64-apple-darwin
     steps:
       - name: Check out the release tag
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
           persist-credentials: false
