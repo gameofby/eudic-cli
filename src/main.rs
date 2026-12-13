@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 use api::Api;
 
 #[derive(Parser)]
-#[command(version, about = "Manage Eudic studylists, words, and notes")]
+#[command(version, about = "Manage Eudic studylists, words, and notes", after_help = include_str!("help.txt").trim_end())]
 struct Cli {
     /// Language of the study data
     #[arg(long, global = true, value_enum, default_value = "en")]

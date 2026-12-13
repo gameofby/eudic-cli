@@ -462,3 +462,24 @@ fn login_help_describes_keychain_without_opening_a_dialog() {
             .contains("Keychain")
     );
 }
+
+#[test]
+fn help_explains_the_workflow_without_credentials() {
+    let output = cli().arg("help").output().unwrap();
+    assert!(output.status.success());
+    assert!(output.stderr.is_empty());
+    let guide = String::from_utf8(output.stdout).unwrap();
+    for item in [
+        "EUDIC_API_TOKEN",
+        "studylists list",
+        "words list 0",
+        "--page-size",
+        "notes save",
+        "words remove",
+        "JSON",
+        "exit status",
+        "eudic help words save",
+    ] {
+        assert!(guide.contains(item), "Missing guidance for {item}");
+    }
+}

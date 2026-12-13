@@ -1,0 +1,43 @@
+First use
+  Get a token at https://my.eudic.net/OpenAPI/Authorization.
+  On macOS, run eudic login. Let the user paste it into the masked Keychain
+  dialog. Keep tokens out of chat, arguments and logs.
+  EUDIC_API_TOKEN overrides Keychain. It is required outside macOS or when
+  EUDIC_API_BASE_URL points to a server other than https://api.frdic.com.
+
+Read data
+  eudic studylists list
+  eudic words list 0 --page 0 --page-size 5
+  eudic words get "take action"
+  eudic notes list [--page N] [--page-size N]
+  eudic notes get WORD
+
+  ID 0 selects the default studylist. For another list, match its name to
+  an ID from studylists list. Keep all digits. Ask if names are ambiguous.
+  Use the same language for each request, e.g. eudic --language fr words list 0.
+  For all words or notes, start at page 0. Increase the page by 1 until a page
+  has fewer entries than the page size (default 100). Report incomplete reads.
+
+Change data only when requested
+  eudic studylists create NAME
+  eudic studylists rename ID NEW_NAME
+  eudic studylists delete ID CURRENT_NAME
+  eudic words add ID WORD...
+  eudic words remove ID WORD...
+  eudic words save WORD [--star N] [--context TEXT] [--category-id ID]...
+  eudic notes save WORD TEXT
+  eudic notes delete WORD
+
+  Quote each phrase or note as one argument. Repeat --category-id to save
+  one word in several lists. Saving a note can replace an existing note.
+  Example: eudic words add 0 hello "take action"
+  Example: eudic notes save hello "A common greeting"
+
+Results
+  Check the exit status first. 0 means success, 1 means a runtime error,
+  and 2 means invalid arguments. Errors go to stderr.
+  API responses are JSON on stdout. List entries are in the data array.
+  HTTP 204 returns empty stdout. After a write timeout, check the current
+  state before retrying.
+
+For details on one command, run eudic help words save or eudic notes save --help.

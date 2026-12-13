@@ -16,20 +16,18 @@ The first example reads five words. It leaves your lists and notes intact.
 
 Copy the message below into a new local chat.
 
-> Follow https://github.com/gameofby/eudic-cli/blob/main/INSTALL.md to install Eudic on this Mac. Set up the command and skill. Open the secure login window and check that you can read my studylists.
+> Follow https://github.com/gameofby/eudic-cli/blob/main/INSTALL.md to install Eudic on this Mac. Run `eudic help`. Open the secure login window and check that you can read my studylists.
 
 如果你习惯用中文，可以发送这句话：
 
-> 请按 https://github.com/gameofby/eudic-cli/blob/main/INSTALL.md 在这台 Mac 上安装欧路词典工具和技能。打开密码输入框让我填写授权码，再检查能否读取生词本。
+> 请按 https://github.com/gameofby/eudic-cli/blob/main/INSTALL.md 在这台 Mac 上安装欧路词典工具，运行 `eudic help`。打开密码输入框让我填写授权码，再检查能否读取生词本。
 
 Codex downloads the [Mac package](https://github.com/gameofby/eudic-cli/releases/latest/download/eudic-macos-arm64.tar.gz)
 and checks its checksum. If you see a permission request, review the download
-and installation paths. The installer puts the `eudic` command in
-`~/.local/bin` and the plugin files in `~/.local/share/eudic/marketplace`.
-The plugin contains both the executable and the instructions Codex uses to run it.
+and installation paths. The installer puts `eudic` in `~/.local/bin`.
 
-Ask Codex to confirm the version and check that **eudic@eudic-releases**
-is enabled. The command and plugin have separate version numbers.
+Ask Codex to run `eudic help`. The command explains how to read and update
+your data. It works before you sign in and requires no extra skill.
 
 ## 2. Get your token and save it privately
 
@@ -51,12 +49,12 @@ and notes you ask Codex to retrieve can appear in your conversation.
 
 ## 3. Try your first request
 
-Open a new chat so Codex loads the skill. If necessary, quit and reopen
-the desktop app. Try one of these requests.
+Try one of these requests in the same chat.
 
-> Show five words from my default English Eudic studylist. Give me a short example sentence for each word.
+> Run `eudic help`. Then show five words from my default English Eudic studylist.
+> Give me a short example sentence for each word.
 
-> 列出我的法语生词本，让我选一个。用里面的单词出一道填空题，先别告诉我答案。
+> 运行 `eudic help`，然后列出我的法语生词本，让我选一个。用里面的单词出一道填空题，先别告诉我答案。
 
 To save something, tell Codex which studylist to use. This example changes
 your account.
@@ -65,12 +63,12 @@ your account.
 
 ## Troubleshooting
 
+If Codex cannot find the command, ask it to run `~/.local/bin/eudic help`.
+
 | What you see | What to do |
 | --- | --- |
 | Codex cannot open the installation link | Give it the [raw instructions](https://raw.githubusercontent.com/gameofby/eudic-cli/main/INSTALL.md) in a local session with network access. |
-| Codex cannot find the plugin command | Ask it to check the bundled Codex CLI or follow the [Codex setup guide](https://developers.openai.com/codex/cli/). |
 | The download or checksum check fails | Ask Codex to retry the full installation. Stop if the checksum fails again. |
-| The skill is missing | Open a new chat. Ask Codex to check that `eudic@eudic-releases` is installed and enabled. |
 | The login window does not appear | Confirm that Codex is running on this Mac. Ask it to run `~/.local/bin/eudic login`. |
 | Eudic returns HTTP 401 | Check that you used the correct account. Ask Codex to open the login window again and paste a current token there. |
 | Eudic returns HTTP 403 or 429 | Check your account permissions and Eudic request limits. Wait before retrying. |
@@ -127,9 +125,9 @@ installation block. macOS may request Keychain access for the new executable.
 
 **Replace a token.** Ask Codex to open `eudic login` and use the masked field.
 
-**Remove the tools.** Ask Codex to remove the plugin `eudic@eudic-releases`,
-then its marketplace `eudic-releases`, then the installed executable and
-marketplace directory listed in step 1. Specify whether to keep the saved token.
+**Remove the tools.** Ask Codex to remove `~/.local/bin/eudic`. If you also
+installed the optional plugin, ask it to remove `eudic@eudic-releases`,
+the `eudic-releases` marketplace, and `~/.local/share/eudic/marketplace`.
 
 **Remove the saved token yourself.** In Keychain Access, find the password
 item for account `api.frdic.com` under the original service name `eudic-cli`.

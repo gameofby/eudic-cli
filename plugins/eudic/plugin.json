@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "eudic",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Manage Eudic (欧路词典) studylists, words, and notes with the local eudic executable."
 }

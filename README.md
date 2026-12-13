@@ -7,11 +7,11 @@ words, look up a note, or save a phrase from a conversation.
 
 **On a Mac with Apple silicon**, open a local Codex chat and paste this message.
 
-> Install Eudic for me using https://github.com/gameofby/eudic-cli/blob/main/INSTALL.md. Install both the `eudic` command and the Codex skill. Help me sign in through the private macOS dialog.
+> Install Eudic for me using https://github.com/gameofby/eudic-cli/blob/main/INSTALL.md. Run `eudic help`. Help me sign in through the private macOS dialog.
 
 中文用户可以直接把这句话发给 Codex：
 
-> 请按 https://github.com/gameofby/eudic-cli/blob/main/INSTALL.md 安装欧路词典命令行工具和 Codex 技能，打开系统输入框让我填写授权码，然后验证连接。
+> 请按 https://github.com/gameofby/eudic-cli/blob/main/INSTALL.md 安装欧路词典命令行工具，运行 `eudic help`，打开系统输入框让我填写授权码，然后验证连接。
 
 Sign in on the [Eudic authorization page](https://my.eudic.net/OpenAPI/Authorization).
 Copy the token and paste it **only into the masked Eudic CLI window**.
@@ -19,9 +19,9 @@ Select **Save**. The command stores your token in macOS Keychain.
 
 [Step-by-step guide](docs/getting-started.md) · [Download the Mac package](https://github.com/gameofby/eudic-cli/releases/latest/download/eudic-macos-arm64.tar.gz) · [Release notes](https://github.com/gameofby/eudic-cli/releases/latest)
 
-## Try it in a new Codex chat
+## Try it in Codex
 
-> Show me five words from my default Eudic studylist. Quiz me one at a time and wait for my answer.
+> Run `eudic help`, then show me five words from my default Eudic studylist. Quiz me one at a time and wait for my answer.
 
 > 从我的欧路英语生词本里选 5 个词，逐个考我。等我回答后再给出释义和例句。
 
