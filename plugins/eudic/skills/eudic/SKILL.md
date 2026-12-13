@@ -3,12 +3,13 @@ name: eudic
 description: Use Eudic (欧路词典) to list and manage the user's studylists (生词本), saved words, and word notes (笔记).
 ---
 
-Run `eudic-cli` in the shell. If the shell cannot find it, check
-`~/.local/bin/eudic-cli` and `~/.cargo/bin/eudic-cli`. If the executable is
-missing, refer to https://github.com/gameofby/eudic-cli#install.
+Use the bundled executable at `../../bin/eudic` relative to this SKILL.md.
+Resolve the path from the skill directory, independent of the working directory.
+If it is unavailable, use `~/.local/bin/eudic` or `eudic` on PATH.
+For setup, follow https://github.com/gameofby/eudic-cli/blob/main/INSTALL.md.
 
 On macOS, the CLI reads the token from Keychain for the official API.
-For setup or replacement, run `eudic-cli login` and let the user enter the
+For setup or replacement, run `eudic login` and let the user enter the
 token in the masked dialog. Never inspect the dialog, clipboard, or token.
 `EUDIC_API_TOKEN` takes priority and is required on other platforms or for
 custom API origins. Keep credentials out of commands, logs, and chat.

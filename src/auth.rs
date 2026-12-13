@@ -42,12 +42,13 @@ pub mod keychain {
     use security_framework::passwords::{get_generic_password, set_generic_password};
     use std::process::Command;
 
+    // Keep the original service ID so upgrades can read existing tokens.
     const SERVICE: &str = "eudic-cli";
     const ACCOUNT: &str = "api.frdic.com";
 
     pub(super) fn read() -> Result<String> {
         let bytes = get_generic_password(SERVICE, ACCOUNT).context(
-            "Cannot read Eudic from Keychain. Run eudic-cli login or set EUDIC_API_TOKEN",
+            "Cannot read Eudic from Keychain. Run eudic login or set EUDIC_API_TOKEN",
         )?;
         String::from_utf8(bytes).map_err(|_| anyhow::anyhow!("Invalid token in Keychain"))
     }

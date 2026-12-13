@@ -259,8 +259,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "eudic-cli"
-version = "0.0.1"
+name = "eudic"
+version = "0.0.2"
 dependencies = [
  "anyhow",
  "clap",

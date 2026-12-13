@@ -4,7 +4,7 @@ use mockito::{Matcher, Server};
 use serde_json::{Value, json};
 
 fn cli() -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_eudic-cli"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_eudic"));
     command.env_remove("EUDIC_API_TOKEN");
     command.env_remove("EUDIC_API_BASE_URL");
     command
@@ -353,7 +353,7 @@ fn help_and_version_work_without_credentials() {
         (&["--help"][..], "Manage Eudic studylists, words, and notes"),
         (
             &["--version"][..],
-            concat!("eudic-cli ", env!("CARGO_PKG_VERSION")),
+            concat!("eudic ", env!("CARGO_PKG_VERSION")),
         ),
         (&["notes", "save", "--help"][..], "Save a note for a word"),
     ] {

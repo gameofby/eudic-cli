@@ -1,11 +1,11 @@
 {
-  "name": "gameofby-eudic",
+  "name": "eudic-releases",
   "plugins": [
     {
-      "name": "eudic-cli",
+      "name": "eudic",
       "source": {
         "source": "local",
-        "path": "./plugins/eudic-cli"
+        "path": "./plugins/eudic"
       },
       "policy": {
         "installation": "AVAILABLE",

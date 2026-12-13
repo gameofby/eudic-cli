@@ -40,7 +40,7 @@ impl Api {
         headers.insert(AUTHORIZATION, authorization);
         let client = Client::builder()
             .default_headers(headers)
-            .user_agent(concat!("eudic-cli/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("eudic/", env!("CARGO_PKG_VERSION")))
             .timeout(Duration::from_secs(30))
             .redirect(Policy::none())
             .build()
