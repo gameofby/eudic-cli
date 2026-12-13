@@ -1,6 +1,6 @@
 [package]
 name = "eudic-cli"
-version = "0.1.0"
+version = "0.0.1"
 edition = "2024"
 rust-version = "1.90"
 description = "Manage Eudic studylists, words, and notes from the command line"

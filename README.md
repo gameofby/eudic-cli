@@ -4,11 +4,23 @@ Manage Eudic studylists, saved words, and notes from your terminal.
 
 ## Install
 
-Install [Rust](https://rust-lang.org/tools/install/), then run this command from the repository root. The repository pins Rust 1.90.
+On a Mac with Apple silicon, use the GitHub CLI to download the latest
+[release](https://github.com/gameofby/eudic-cli/releases/latest).
+The following commands verify the checksum before installation.
 
 ```sh
-cargo install --locked --path .
+(
+  set -eu
+  cd "$(mktemp -d)"
+  gh release download --repo gameofby/eudic-cli -p eudic-cli-macos-arm64 -p SHA256SUMS
+  shasum -a 256 -c SHA256SUMS
+  mkdir -p "$HOME/.local/bin"
+  install -m 755 eudic-cli-macos-arm64 "$HOME/.local/bin/eudic-cli"
+)
+eudic-cli --version
 ```
+
+Include `~/.local/bin` in your PATH.
 
 ## Set up access
 
@@ -52,11 +64,11 @@ The integration tests run the compiled CLI against a local HTTP server. They use
 
 ## Install the Codex plugin
 
-Run these commands from the repository root. The plugin supplies the Eudic
+Install the CLI first. Run these commands from the repository root. The plugin supplies the Eudic
 skill. The skill calls the Rust executable on your PATH.
 
 ```sh
-cargo install --locked --path .
+eudic-cli --version
 codex plugin marketplace add "$PWD"
 codex plugin add eudic-cli@gameofby-eudic
 codex plugin list --marketplace gameofby-eudic
