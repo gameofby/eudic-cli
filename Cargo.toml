@@ -1,6 +1,6 @@
 [package]
 name = "eudic"
-version = "0.0.5"
+version = "0.0.6"
 edition = "2024"
 rust-version = "1.90"
 description = "Manage Eudic studylists, words, and notes from the command line"
@@ -24,9 +24,6 @@ serde_json = "1"
 
 [dev-dependencies]
 mockito = "1.7"
-
-[target.'cfg(target_os = "macos")'.dependencies]
-security-framework = "2.11"
 
 [lints.rust]
 unsafe_code = "forbid"

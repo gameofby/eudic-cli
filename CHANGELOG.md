@@ -6,6 +6,13 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.6] - 2026-12-13
+
+### Changed
+
+- Changed Keychain reads and writes to use the stable macOS `security` helper.
+- Removed repeated Keychain approval prompts after CLI and plugin updates.
+
 ## [0.0.5] - 2026-12-13
 
 ### Added

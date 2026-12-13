@@ -51,6 +51,8 @@ The complete instructions are in [INSTALL.md](INSTALL.md).
 7. Select **Save**.
 
 The token is stored in macOS Keychain under the service name `eudic-cli`.
+The CLI uses the stable macOS `security` helper for Keychain access.
+This access method does not change when the `eudic` binary is updated.
 Do not put the token in chat, source code, command arguments, or logs.
 
 If `eudic` is not available in the current terminal, open a new terminal window or run this command.

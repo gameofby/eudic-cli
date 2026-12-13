@@ -6,6 +6,7 @@ The CLI protects the Eudic token with these rules.
 
 - `eudic login` reads the token through a hidden macOS dialog.
 - The CLI stores the token in macOS Keychain.
+- Keychain access uses the stable Apple-signed `/usr/bin/security` helper.
 - The CLI marks the authorization header as sensitive.
 - Error messages do not contain the request URL or token.
 - The release installer verifies the SHA-256 checksum before installation.

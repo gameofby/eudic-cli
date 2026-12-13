@@ -105,7 +105,9 @@ The output is JSON.
 An empty list is a valid result.
 
 macOS can ask for Keychain access after an upgrade.
-Confirm that `eudic` is the requesting application.
+Select **Always Allow** one time if the dialog names `/usr/bin/security`.
+Release `0.0.6` and later use this stable system helper, so later `eudic`
+updates do not create a new Keychain application identity.
 
 ### Replace the token
 

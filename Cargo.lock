@@ -223,13 +223,12 @@ dependencies = [
 
 [[package]]
 name = "eudic"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "clap",
  "mockito",
  "reqwest",
- "security-framework",
  "serde_json",
 ]
 
