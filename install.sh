@@ -13,6 +13,9 @@ case "${1:-}" in
   *) echo "Usage: sh install.sh [--cli-only]" >&2; exit 2 ;;
 esac
 if [ "$plugin" = yes ]; then
+  if ! command -v codex >/dev/null; then
+    PATH="$PATH:/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS:/Applications/Codex.app/Contents/Resources"
+  fi
   codex plugin add --help >/dev/null || {
     echo "Install or update Codex CLI first, or use --cli-only." >&2
     exit 1

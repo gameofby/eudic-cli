@@ -47,9 +47,8 @@ pub mod keychain {
     const ACCOUNT: &str = "api.frdic.com";
 
     pub(super) fn read() -> Result<String> {
-        let bytes = get_generic_password(SERVICE, ACCOUNT).context(
-            "Cannot read Eudic from Keychain. Run eudic login or set EUDIC_API_TOKEN",
-        )?;
+        let bytes = get_generic_password(SERVICE, ACCOUNT)
+            .context("Cannot read Eudic from Keychain. Run eudic login or set EUDIC_API_TOKEN")?;
         String::from_utf8(bytes).map_err(|_| anyhow::anyhow!("Invalid token in Keychain"))
     }
 
